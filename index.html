@@ -1413,7 +1413,7 @@
 
   /* ---- Clean uncluttered top bar ---- */
   header{
-    max-width:1260px;margin:0 auto;padding:22px 24px 12px;
+    max-width:1260px;margin:0 auto;padding:16px 24px 10px;
     display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
     position:relative;z-index:130;
   }
@@ -1428,7 +1428,7 @@
 
   /* ---- Bento layout & frosted glass surface ---- */
   main.bento-main{
-    max-width:1260px;margin:0 auto;padding:6px 24px 104px;
+    max-width:1260px;margin:0 auto;padding:4px 24px 26px;
     position:relative;z-index:2;
   }
   .exam-strip{
@@ -1443,10 +1443,16 @@
   .bento{
     display:grid;
     grid-template-columns:minmax(0,1.46fr) minmax(335px,1fr);
-    gap:16px;
-    align-items:start;
+    grid-template-areas:
+      "stage cal"
+      "progress schedule";
+    gap:14px;
+    align-items:stretch;
   }
-  .bento-left,.bento-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .focus-stage{grid-area:stage}
+  .cal-bento{grid-area:cal}
+  .progress-bento{grid-area:progress}
+  .schedule-bento{grid-area:schedule}
 
   .bento-card{
     position:relative;
@@ -1662,20 +1668,28 @@
   }
   .qt-settings-btn .settings-dot{top:8px;right:10px}
 
-  /* ---- Right Column: Compact Monthly Calendar Bento Card ---- */
-  .cal-bento{padding:16px 18px 18px}
-  .cal-bento .cal-head{margin-bottom:0;gap:8px}
+  /* ---- Row 1 Right: Compact Monthly Calendar Bento Card (matches Focus Stage height) ---- */
+  .cal-bento{
+    padding:16px 18px 18px;
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .cal-bento .cal-head{margin-bottom:0;gap:8px;flex:none}
   .cal-bento .cal-title{font-family:var(--font-body);font-size:.96rem;font-weight:700;letter-spacing:.01em}
   .cal-bento .cal-nav{gap:4px}
   .cal-bento .cal-nav .btn.small{padding:5px 9px;font-size:.76rem;border-radius:9px}
-  .cal-bento .cal-grid{margin-top:10px;gap:0;border-top:1px solid var(--glass-border);border-left:1px solid var(--glass-border);border-radius:12px;overflow:hidden}
+  .cal-bento .cal-grid{
+    flex:1;margin-top:10px;gap:0;
+    grid-template-rows:auto;grid-auto-rows:1fr;
+    border-top:1px solid var(--glass-border);border-left:1px solid var(--glass-border);
+    border-radius:12px;overflow:hidden;
+  }
   .cal-bento .cal-dow{
-    padding:6px 0;font-size:.64rem;
+    padding:5px 0;font-size:.64rem;
     background:var(--glass-bg-2);
     border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);
   }
   .cal-bento .cal-day{
-    min-height:38px;padding:4px 5px;gap:2px;border-radius:0;
+    min-height:0;padding:4px 4px;gap:2px;border-radius:0;
     background:transparent;border:none;
     border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);
     align-items:center;justify-content:flex-start;text-align:center;
@@ -1692,22 +1706,37 @@
   .cal-bento .cal-dot{width:5px;height:5px}
   .cal-bento .cal-more{font-size:.58rem}
 
-  /* ---- Right Column: Today's Schedule List Bento Card ---- */
-  .schedule-bento{padding:16px 18px 18px}
-  .schedule-bento .bento-head{margin-bottom:10px}
+  /* ---- Row 2 Right: Today's Schedule List Bento Card (matches Progress height) ---- */
+  .schedule-bento{
+    padding:15px 18px 16px;
+    display:flex;flex-direction:column;min-height:0;
+  }
+  .schedule-bento .bento-head{margin-bottom:8px;flex:none}
   .schedule-day-title{
     margin:0;font-family:var(--font-body);font-size:.94rem;font-weight:700;color:var(--heading);
   }
   .schedule-list{
-    display:flex;flex-direction:column;gap:8px;
-    max-height:245px;overflow-y:auto;padding-right:2px;margin-top:0;
+    display:flex;flex-direction:column;gap:7px;
+    overflow:visible;margin-top:0;min-height:0;
+  }
+  .schedule-list.scrollable{
+    max-height:168px;overflow-y:auto;padding-right:4px;
+    overscroll-behavior:contain;
   }
   .schedule-list::-webkit-scrollbar{width:5px}
   .schedule-list::-webkit-scrollbar-thumb{background:var(--glass-border-strong);border-radius:99px}
+  .schedule-list .card-menu{display:none}
+  .card-menu.floating{
+    position:fixed;right:auto;bottom:auto;z-index:160;
+    opacity:1;visibility:visible;transform:none;
+    background-color:var(--glass-bg-solid);
+    backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);
+    border-color:var(--glass-border-strong);
+  }
 
   /* Compact interactive glass schedule rows (reusing .card) */
   .schedule-list .card{
-    padding:11px 12px 11px 14px;gap:4px;border-radius:14px;
+    padding:9px 11px 9px 13px;gap:3px;border-radius:13px;
     background:var(--glass-bg-2);border:1px solid var(--glass-border);
     box-shadow:none;cursor:pointer;animation:none;
   }
@@ -1728,15 +1757,16 @@
   .schedule-list .card::after{top:8px;bottom:8px;width:3px}
   .schedule-list .card-head{align-items:center;gap:6px}
   .schedule-list .card-title{
-    font-family:var(--font-body);font-size:.88rem;font-weight:650;line-height:1.25;
+    font-family:var(--font-body);font-size:.86rem;font-weight:650;line-height:1.25;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .schedule-list .row-pill{
     display:flex;align-items:center;justify-content:space-between;gap:8px;
   }
-  .schedule-list .card-when{margin-top:0;font-size:.73rem;gap:6px}
+  .schedule-list .card-when{margin-top:0;font-size:.71rem;gap:6px;min-height:0;line-height:1.2}
+  .schedule-list .card-when:empty{display:none}
   .schedule-list .time{
-    font-size:.82rem;font-weight:700;letter-spacing:-.01em;
+    font-size:.8rem;font-weight:700;letter-spacing:-.01em;
     padding:3px 8px;border-radius:99px;background:var(--ring-track);
     color:var(--text-soft);flex:none;
   }
@@ -1744,23 +1774,43 @@
   .schedule-list .card.on-break .time{color:var(--break-text);background:rgba(138,180,118,.18)}
   .schedule-list .card.done .time{color:var(--done-text);background:rgba(236,188,88,.18)}
   .schedule-list .sublabel,.schedule-list .meta,.schedule-list .controls{display:none}
-  .schedule-list .bar{height:3px;border:none;margin-top:4px;background:var(--ring-track)}
+  .schedule-list .bar{height:3px;border:none;margin-top:3px;background:var(--ring-track)}
   .schedule-list .card-tools{margin:0}
-  .schedule-list .icon-btn{min-width:26px;min-height:26px;padding:3px 5px;font-size:.86rem}
-  .schedule-list .row-play{color:var(--accent);font-size:.78rem}
+  .schedule-list .icon-btn{min-width:25px;min-height:25px;padding:2px 5px;font-size:.84rem}
+  .schedule-list .row-play{color:var(--accent);font-size:.76rem}
 
   .schedule-bento .empty{
-    padding:22px 10px;margin:0;max-width:none;
+    flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:16px 10px;margin:0;max-width:none;
   }
-  .schedule-bento .empty .big{font-size:1.6rem;margin-bottom:6px}
-  .schedule-bento .empty p{font-size:.82rem;margin:3px 0}
+  .schedule-bento .empty .big{font-size:1.55rem;margin-bottom:5px}
+  .schedule-bento .empty p{font-size:.82rem;margin:2px 0}
 
-  /* ---- Right Column: Quick Start Bento Card ---- */
-  .quick-bento{padding:15px 18px 17px}
-  .quick-bento .bento-head{margin-bottom:10px}
-  .quick-bento .quick{margin-top:0;gap:7px}
+  /* ---- Centered Bottom Stack: Horizontal Quick Start above Action Pill Dock ---- */
+  .bottom-dock-stack{
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    margin-top:14px;max-width:100%;
+  }
+  .quick-bento{
+    display:flex;align-items:center;gap:10px;
+    width:fit-content;max-width:100%;
+    padding:8px 10px 8px 16px;
+    border-radius:999px;
+  }
+  .quick-bento[hidden]{display:none}
+  .quick-bento .quick-lbl{flex:none;white-space:nowrap}
+  .quick-bento .quick-gear{flex:none;min-width:30px;min-height:30px;border-radius:999px}
+  .quick-bento .quick{
+    flex:0 1 auto;min-width:0;
+    margin-top:0;display:flex;flex-wrap:nowrap;align-items:center;gap:7px;
+    overflow-x:auto;max-width:100%;
+    scrollbar-width:thin;scrollbar-color:var(--glass-border-strong) transparent;
+  }
+  .quick-bento .quick::-webkit-scrollbar{height:4px}
+  .quick-bento .quick::-webkit-scrollbar-thumb{background:var(--glass-border-strong);border-radius:99px}
   .quick-bento .tpl-chip{
-    padding:7px 11px;border-radius:999px;font-size:.79rem;
+    flex:0 0 auto;white-space:nowrap;
+    padding:6px 12px;border-radius:999px;font-size:.79rem;
     background:var(--glass-bg-2);border:1px solid var(--glass-border);box-shadow:none;
   }
   .quick-bento .tpl-chip:hover{
@@ -1770,15 +1820,15 @@
 
   /* ---- Bottom Floating Pill Dock ---- */
   .floating-dock{
-    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:140;
+    position:relative;z-index:140;
     display:inline-flex;align-items:center;gap:8px;padding:6px;
-    border-radius:999px;
+    border-radius:999px;max-width:100%;
     background:var(--glass-bg-solid);
     backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
     border:1px solid var(--glass-border-strong);
     box-shadow:0 18px 46px rgba(0,0,0,.48), inset 0 1px 0 var(--glass-highlight);
   }
-  .floating-dock .btn{border-radius:999px;padding:11px 20px;font-size:.88rem}
+  .floating-dock .btn{border-radius:999px;padding:10px 20px;font-size:.87rem}
   .floating-dock .btn.ghost{background:var(--glass-bg-2);border-color:var(--glass-border)}
 
   /* ---- Glassmorphic Modals & Settings ---- */
@@ -1825,21 +1875,61 @@
     box-shadow:0 2px 6px rgba(0,0,0,.35), 0 18px 38px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.28);
   }
 
+  /* ---- Clean form & modal responsive helpers ---- */
+  #repeatFields .row:has(#fUntilWrap.fieldset-hidden){grid-template-columns:1fr}
+  .stats-modal > .cal-head{flex-wrap:nowrap;align-items:flex-start}
+  .stats-modal > .cal-head .cal-nav{flex:none}
+
   /* ---- Responsive breakpoints ---- */
   @media (max-width:940px){
-    .bento{grid-template-columns:1fr}
+    .bento{
+      grid-template-columns:1fr;
+      grid-template-areas:
+        "stage"
+        "progress"
+        "cal"
+        "schedule";
+      align-items:start;
+    }
+    .cal-bento .cal-day{min-height:38px}
   }
   @media (max-width:640px){
-    .stage-layout{grid-template-columns:1fr;text-align:center;gap:20px}
+    .stage-layout{grid-template-columns:1fr;text-align:center;gap:18px}
     .stage-top-row{justify-content:center}
     .stage-when{justify-content:center}
+    .stage-metrics{gap:12px;padding:12px 13px;text-align:left}
+    .sec-ring-wrap{width:68px;height:68px}
+    .sec-ring-val{font-size:.78rem}
+    .stage-stat{font-size:.78rem;gap:6px}
+    .stage-stat span,.stage-stat strong{white-space:nowrap}
     .progress-body{grid-template-columns:1fr}
     .bg-grid{grid-template-columns:repeat(3,1fr)}
-    header{padding:18px 16px 10px;justify-content:space-between;text-align:left}
-    .brand{justify-content:flex-start}
-    main.bento-main{padding:4px 16px 100px}
-    .floating-dock{bottom:14px;max-width:calc(100vw - 24px)}
+    header{padding:14px 16px 8px;justify-content:space-between;text-align:left;gap:10px}
+    .brand{justify-content:flex-start;gap:10px}
+    .logo{width:38px;height:38px;border-radius:12px;font-size:19px}
+    h1{font-size:1.2rem;line-height:1.15}
+    .tagline{font-size:.72rem;margin-top:2px}
+    .header-right{margin-left:auto}
+    .clock{align-items:flex-end;text-align:right}
+    .clock-time{font-size:1.06rem}
+    .clock-date{font-size:.68rem}
+    main.bento-main{padding:4px 16px 26px}
+    .cal-bento .cal-day{min-height:44px}
+    .schedule-bento .bento-head{flex-wrap:wrap;row-gap:3px}
+    .quick-bento{width:100%;border-radius:18px;flex-wrap:wrap;padding:10px 12px;row-gap:8px}
+    .quick-bento .quick-gear{margin-left:auto}
+    .quick-bento .quick{order:3;flex:1 0 100%;padding-bottom:2px}
+    .floating-dock{max-width:100%}
     .floating-dock .btn{padding:10px 15px;font-size:.84rem}
+    .modal,.modal.settings-modal,.modal.stats-modal{padding:18px 16px;border-radius:18px}
+    .modal .hint{margin-bottom:10px;font-size:.8rem}
+    .modal form{gap:9px}
+    .modal input[type=text],.modal input[type=number],.modal input[type=date],.modal input[type=time],.modal select.field{padding:8px 11px;font-size:.88rem}
+    .modal .checkline{padding:8px 11px;font-size:.84rem}
+    .stats-modal > .cal-head .cal-title{font-size:1.16rem !important;min-width:0}
+    .tile{padding:12px}
+    .tile-value{font-size:1.32rem;white-space:nowrap}
+    .sticker{max-width:calc(100vw - 24px)}
   }
 </style>
 </head>
@@ -1879,9 +1969,8 @@
 
   <!-- ============ Editorial Bento Grid ============ -->
   <div class="bento">
-    <!-- LEFT COLUMN: Hero Focus Stage + Compact Progress & Ambience -->
-    <div class="bento-left">
-      <section class="bento-card focus-stage" id="focusStage" aria-label="Focus Stage">
+    <!-- ROW 1 LEFT: Hero Focus Stage Panel -->
+    <section class="bento-card focus-stage" id="focusStage" aria-label="Focus Stage">
         <div class="stage-glow" aria-hidden="true"></div>
         <div class="stage-layout">
           <div class="stage-primary">
@@ -1989,11 +2078,9 @@
           </div>
         </div>
       </section>
-    </div>
 
-    <!-- RIGHT COLUMN: Compact Calendar + Today's Schedule + Quick Start -->
-    <div class="bento-right">
-      <section class="bento-card cal-bento" id="cal" aria-label="Calendar">
+    <!-- ROW 1 RIGHT: Compact Monthly Calendar -->
+    <section class="bento-card cal-bento" id="cal" aria-label="Calendar">
         <div class="cal-head">
           <h2 class="cal-title" id="calTitle"></h2>
           <div class="cal-nav">
@@ -2021,23 +2108,22 @@
         </div>
         <div class="schedule-list" id="grid"></div>
       </section>
+  </div>
 
-      <section class="bento-card quick-bento" id="quickBento" aria-label="Quick Start">
-        <div class="bento-head">
-          <h2 class="bento-title">Quick Start</h2>
-          <button type="button" class="icon-btn" id="quickGearBtn" title="Manage templates" aria-label="Manage templates">⚙</button>
-        </div>
-        <div class="quick" id="quickBar" aria-label="Quick start from a template"></div>
-      </section>
-    </div>
+  <!-- Centered Bottom Stack: Horizontal Quick Start above Action Pill Dock -->
+  <div class="bottom-dock-stack">
+    <section class="bento-card quick-bento" id="quickBento" aria-label="Quick Start">
+      <h2 class="bento-title quick-lbl">Quick Start</h2>
+      <div class="quick" id="quickBar" aria-label="Quick start from a template"></div>
+      <button type="button" class="icon-btn quick-gear" id="quickGearBtn" title="Manage templates" aria-label="Manage templates">⚙</button>
+    </section>
+
+    <nav class="floating-dock" aria-label="Quick actions">
+      <button type="button" class="btn primary" id="openBtn">＋ Create Event</button>
+      <button type="button" class="btn ghost" id="stickerBtn" title="Pin a sticky note on this page">＋ Sticker</button>
+    </nav>
   </div>
 </main>
-
-<!-- ============ Bottom Floating Pill Dock ============ -->
-<nav class="floating-dock" aria-label="Quick actions">
-  <button type="button" class="btn primary" id="openBtn">＋ Create Event</button>
-  <button type="button" class="btn ghost" id="stickerBtn" title="Pin a sticky note on this page">＋ Sticker</button>
-</nav>
 
 <!-- ============ Sticky notes float freely above the bento grid ============ -->
 <div class="sticker-layer" id="stickerLayer" aria-label="Sticky notes"></div>
@@ -3736,9 +3822,42 @@
     };
   }
 
+  function syncScheduleScroll() {
+    if (!grid) return;
+    const visible = [];
+    for (let i = 0; i < grid.children.length; i++) {
+      const c = grid.children[i];
+      if (c.classList && c.classList.contains("card") && c.style.display !== "none") visible.push(c);
+    }
+    if (visible.length >= 3) {
+      grid.classList.add("scrollable");
+      const h0 = visible[0].offsetHeight;
+      const h1 = visible[1].offsetHeight;
+      let cap = (h0 && h1) ? (h0 + h1 + 7 + 2) : 0;
+      if (window.innerWidth > 940) {
+        const prog = document.querySelector(".progress-bento");
+        const sched = document.querySelector(".schedule-bento");
+        const schedHead = sched ? sched.querySelector(".bento-head") : null;
+        if (prog && sched && schedHead) {
+          const cs = getComputedStyle(sched);
+          const chrome = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) +
+                         schedHead.offsetHeight + parseFloat(getComputedStyle(schedHead).marginBottom);
+          const avail = Math.max(120, Math.floor(prog.offsetHeight - chrome));
+          cap = cap ? Math.min(cap, avail) : avail;
+        }
+      }
+      grid.style.maxHeight = cap ? (cap + "px") : "";
+    } else {
+      grid.classList.remove("scrollable");
+      grid.style.maxHeight = "";
+      grid.scrollTop = 0;
+    }
+  }
+  window.addEventListener("resize", syncScheduleScroll);
+
   function refreshEmpty() {
     const has = recordsOn(selectedDate).length > 0;
-    emptyState.style.display = has ? "none" : "block";
+    emptyState.style.display = has ? "none" : "";
     if (!has) {
       const any = records.size > 0;
       document.getElementById("emptyTitle").textContent =
@@ -3747,6 +3866,7 @@
         ? "Pick another day in the calendar, or create a session for this one."
         : "Pull up a chair and create your first session — e.g. “Mathematical Analysis” for 45 minutes.";
     }
+    syncScheduleScroll();
   }
 
   /* =========================================================
@@ -5540,11 +5660,24 @@
       if (gear) gear.setAttribute("aria-expanded", "false");
       const c = tools.closest(".card, .focus-stage");
       if (c) c.classList.remove("menu-open");
+      if (tools._floatingMenu) {
+        const m = tools._floatingMenu;
+        m.classList.remove("floating");
+        m.style.top = "";
+        m.style.left = "";
+        tools.appendChild(m);
+        tools._floatingMenu = null;
+      }
+    });
+    document.querySelectorAll("body > .card-menu.floating").forEach(function (m) {
+      if (!exceptTools || exceptTools._floatingMenu !== m) m.remove();
     });
   }
   document.addEventListener("click", function (e) {
-    if (!e.target.closest(".card-tools")) closeCardMenus(null);
+    if (!e.target.closest(".card-tools") && !e.target.closest(".card-menu")) closeCardMenus(null);
   });
+  grid.addEventListener("scroll", function () { closeCardMenus(null); }, { passive: true });
+  window.addEventListener("resize", function () { closeCardMenus(null); });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     const openTools = document.querySelector(".card-tools.open");
@@ -5587,6 +5720,7 @@
     card.querySelector(".card-title").textContent = ev.name;
     const tools = card.querySelector(".card-tools");
     const gearBtn = card.querySelector(".card-gear");
+    const menuEl = card.querySelector(".card-menu");
 
     ev.el = {
       card:   card,
@@ -5600,6 +5734,18 @@
     };
     renderWhen(ev);
 
+    menuEl.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-act]");
+      if (!btn) return;
+      e.stopPropagation();
+      const act = btn.dataset.act;
+      closeCardMenus(null);
+      if (act === "focus") openFocus(ev);
+      else if (act === "edit") openModal(ev);
+      else if (act === "note") noteForEvent(ev);
+      else if (act === "tpl") saveEventAsTemplate(ev.rec);
+    });
+
     card.addEventListener("click", function (e) {
       const btn = e.target.closest("button[data-act]");
       if (!btn) {
@@ -5610,17 +5756,31 @@
       if (act === "menu") {
         e.stopPropagation();
         const opening = !tools.classList.contains("open");
-        closeCardMenus(tools);
-        if (opening) setSettingsOpen(false);
-        tools.classList.toggle("open", opening);
-        card.classList.toggle("menu-open", opening);
-        gearBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+        closeCardMenus(opening ? tools : null);
+        if (opening) {
+          setSettingsOpen(false);
+          tools.classList.add("open");
+          card.classList.add("menu-open");
+          gearBtn.setAttribute("aria-expanded", "true");
+          document.body.appendChild(menuEl);
+          menuEl.classList.add("floating");
+          tools._floatingMenu = menuEl;
+          const rect = gearBtn.getBoundingClientRect();
+          const mw = menuEl.offsetWidth || 196;
+          const mh = menuEl.offsetHeight || 168;
+          const left = Math.max(8, Math.min(window.innerWidth - mw - 8, rect.right - mw));
+          let top = rect.bottom + 6;
+          if (top + mh > window.innerHeight - 10) {
+            top = Math.max(8, rect.top - mh - 6);
+          }
+          menuEl.style.left = Math.round(left) + "px";
+          menuEl.style.top = Math.round(top) + "px";
+        }
         return;
       }
-      if (btn.closest(".card-menu")) closeCardMenus(null);
       if (act === "toggle") { selectStageEvent(ev); toggleEvent(ev); }
       else if (act === "reset") { selectStageEvent(ev); resetEvent(ev); }
-      else if (act === "remove") removeEvent(ev);
+      else if (act === "remove") { closeCardMenus(null); removeEvent(ev); }
       else if (act === "focus") openFocus(ev);
       else if (act === "edit") openModal(ev);
       else if (act === "note") noteForEvent(ev);
