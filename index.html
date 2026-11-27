@@ -1,23 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-preset="cafe">
+<html lang="en" data-theme="dark" data-preset="cafe" data-glow="on" data-dim="off">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Focus Events — A Cozy Study Café</title>
 
-<!-- Set theme/preset before paint to avoid a flash -->
+<!-- Set theme/preset/ambience before paint to avoid a flash -->
 <script>
 (function(){
   try{
     var t = localStorage.getItem("focusEventsTheme");
-    if (t !== "light" && t !== "dark") {
-      t = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
-    }
+    if (t !== "light" && t !== "dark") t = "dark";
     document.documentElement.setAttribute("data-theme", t);
 
     var p = localStorage.getItem("focusEventsPreset");
     if (["cafe","midnight","forest","rainy"].indexOf(p) === -1) p = "cafe";
     document.documentElement.setAttribute("data-preset", p);
+
+    var g = localStorage.getItem("focusEventsGlow");
+    document.documentElement.setAttribute("data-glow", g === "off" ? "off" : "on");
+
+    var dm = localStorage.getItem("focusEventsDim");
+    document.documentElement.setAttribute("data-dim", dm === "on" ? "on" : "off");
   }catch(e){}
 })();
 </script>
@@ -357,17 +361,12 @@
     line-height:1;position:relative;
   }
 
-  /* ---------- Preset select ---------- */
-  .select-wrap{position:relative;display:inline-flex}
-  .select-wrap select{
-    background-color:var(--panel-2);color:var(--text-soft);
-    border:1px solid var(--line);border-radius:13px;
-    padding:12px 14px;font:inherit;font-size:.87rem;font-weight:650;
-    cursor:pointer;outline:none;
-    transition:border-color .15s, background-color .35s, color .35s;
+  /* ---------- Top-bar Progress button ---------- */
+  .stats-btn[aria-expanded="true"]{
+    background-color:var(--ghost-hover-bg);
+    border-color:color-mix(in srgb, var(--accent) 55%, var(--line-hover));
+    color:var(--heading);
   }
-  .select-wrap select:hover{border-color:var(--line-hover)}
-  .select-wrap select:focus-visible{box-shadow:0 0 0 3px var(--focus-ring)}
 
   /* ---------- Settings (gear dropdown) ---------- */
   .settings-wrap{position:relative}
@@ -419,15 +418,8 @@
   }
   .switch-toggle[aria-checked="true"]::after{transform:translateX(20px)}
   .switch-toggle:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus-ring)}
-  .settings-link{
-    display:flex;align-items:center;gap:9px;width:100%;
-    padding:10px 12px;margin-top:14px;border-radius:12px;
-    border:1px solid var(--line);background-color:var(--panel-2);color:var(--text-soft);
-    font:inherit;font-size:.86rem;font-weight:650;cursor:pointer;
-    transition:background-color .16s ease, border-color .16s ease, transform .12s ease;
-  }
-  .settings-link:hover{background-color:var(--ghost-hover-bg);border-color:var(--line-hover)}
-  .settings-link:active{transform:scale(.99)}
+  .theme-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .theme-options .sound-chip{text-align:center}
 
   .ambient-head{
     display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;
@@ -1323,9 +1315,544 @@
     .cal-foot{flex-direction:column;align-items:stretch}
     .cal-foot .btn{width:100%}
   }
+
+  /* ============================================================
+     EDITORIAL BENTO & GLASS DASHBOARD OVERHAUL
+     Full-screen blurred photo backdrop, frosted dark glass cards,
+     Focus Stage circular rings, compact right-column bento,
+     mini progress bar chart, quick ambience switches, and dock.
+     ============================================================ */
+  :root{
+    --glass-bg:rgba(255,252,247,.72);
+    --glass-bg-2:rgba(246,238,226,.64);
+    --glass-bg-solid:rgba(255,252,247,.97);
+    --glass-border:rgba(120,90,60,.14);
+    --glass-border-strong:rgba(120,90,60,.24);
+    --glass-highlight:rgba(255,255,255,.72);
+    --glass-shadow:0 12px 34px rgba(50,35,20,.14);
+    --bg-tint:linear-gradient(155deg,rgba(247,240,228,.30),rgba(244,234,218,.38) 56%,rgba(238,225,206,.46));
+    --ring-track:rgba(90,68,46,.14);
+    --ring-glow:rgba(206,126,52,.28);
+    --steam-rgb:178,136,96;
+    --steam-hi:220,180,138;
+    --steam-alpha:.12;
+  }
+  html[data-theme="dark"]{
+    --glass-bg:rgba(22,17,14,.62);
+    --glass-bg-2:rgba(32,25,20,.60);
+    --glass-bg-solid:rgba(24,19,16,.90);
+    --glass-border:rgba(255,255,255,.09);
+    --glass-border-strong:rgba(255,255,255,.17);
+    --glass-highlight:rgba(255,244,230,.08);
+    --glass-shadow:0 16px 42px rgba(0,0,0,.46);
+    --bg-tint:linear-gradient(155deg,rgba(16,12,10,.16) 0%,rgba(12,9,7,.24) 52%,rgba(9,7,6,.34) 100%);
+    --ring-track:rgba(255,245,232,.09);
+    --ring-glow:rgba(232,148,62,.34);
+    --steam-rgb:248,232,210;
+    --steam-hi:255,246,232;
+    --steam-alpha:.11;
+  }
+  html[data-preset="midnight"][data-theme="dark"]{
+    --glass-bg:rgba(17,21,36,.64); --glass-bg-2:rgba(25,30,52,.60); --glass-bg-solid:rgba(20,24,42,.92);
+    --bg-tint:linear-gradient(155deg,rgba(11,14,26,.18),rgba(9,11,22,.26) 55%,rgba(6,8,16,.38));
+    --ring-glow:rgba(212,175,106,.30);
+    --steam-rgb:232,226,244; --steam-hi:246,242,255;
+  }
+  html[data-preset="forest"][data-theme="dark"]{
+    --glass-bg:rgba(18,24,16,.64); --glass-bg-2:rgba(26,34,22,.60); --glass-bg-solid:rgba(20,26,18,.92);
+    --bg-tint:linear-gradient(155deg,rgba(12,16,10,.16),rgba(9,13,8,.25) 55%,rgba(7,10,6,.36));
+    --ring-glow:rgba(163,193,135,.30);
+    --steam-rgb:230,238,218; --steam-hi:244,248,234;
+  }
+  html[data-preset="rainy"][data-theme="dark"]{
+    --glass-bg:rgba(15,22,28,.64); --glass-bg-2:rgba(22,32,40,.60); --glass-bg-solid:rgba(18,26,32,.92);
+    --bg-tint:linear-gradient(155deg,rgba(10,16,21,.16),rgba(8,13,18,.25) 55%,rgba(6,10,14,.36));
+    --ring-glow:rgba(127,168,194,.30);
+    --steam-rgb:226,236,244; --steam-hi:242,248,254;
+  }
+  html[data-dim="on"]{
+    --bg-tint:linear-gradient(155deg,rgba(8,6,5,.78),rgba(6,5,4,.86) 55%,rgba(4,3,3,.92));
+  }
+  html[data-dim="on"][data-theme="light"]{
+    --bg-tint:linear-gradient(155deg,rgba(225,214,198,.84),rgba(216,204,186,.88));
+  }
+  html[data-glow="off"]{--ring-glow:transparent}
+
+  /* ---- Full-screen customizable blurred photo backdrop ---- */
+  .bg-stage{
+    position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+    background-color:var(--bg);
+  }
+  .bg-photo{
+    position:absolute;inset:-6px;
+    background-size:cover;background-position:center;background-repeat:no-repeat;
+    filter:blur(3px) saturate(1.16);
+    transform:scale(1.01);
+    opacity:1;
+    transition:opacity .45s ease, filter .45s ease;
+  }
+  .bg-photo.minimal{opacity:0}
+  .bg-tint{
+    position:absolute;inset:0;
+    background:var(--bg-tint);
+    transition:background .45s ease;
+  }
+
+  /* ---- Subtle organic rising steam strictly behind glass panels ---- */
+  .steam-layer{
+    position:fixed;inset:0;width:100%;height:100%;
+    z-index:1;pointer-events:none;
+    filter:blur(8px);
+    opacity:.72;
+    -webkit-mask-image:linear-gradient(to top, transparent 0%, rgba(0,0,0,.9) 12%, rgba(0,0,0,1) 56%, transparent 88%);
+    mask-image:linear-gradient(to top, transparent 0%, rgba(0,0,0,.9) 12%, rgba(0,0,0,1) 56%, transparent 88%);
+    transition:opacity .6s ease;
+  }
+  html[data-dim="on"] .steam-layer{opacity:.34}
+  @media (prefers-reduced-motion:reduce){.steam-layer{opacity:.38}}
+
+  /* ---- Clean uncluttered top bar ---- */
+  header{
+    max-width:1260px;margin:0 auto;padding:22px 24px 12px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    position:relative;z-index:130;
+  }
+  .header-right{display:flex;align-items:center;gap:14px}
+  .clock{align-items:flex-end;text-align:right;padding:0}
+  .clock-time{font-size:1.36rem;font-weight:650;letter-spacing:.01em}
+  .clock-date{font-size:.76rem;letter-spacing:.04em}
+  html[data-theme="dark"] header h1,
+  html[data-theme="dark"] header .tagline,
+  html[data-theme="dark"] .clock-time,
+  html[data-theme="dark"] .clock-date{text-shadow:0 2px 14px rgba(0,0,0,.55)}
+
+  /* ---- Bento layout & frosted glass surface ---- */
+  main.bento-main{
+    max-width:1260px;margin:0 auto;padding:6px 24px 104px;
+    position:relative;z-index:2;
+  }
+  .exam-strip{
+    margin-top:0;margin-bottom:14px;
+    background:var(--glass-bg);
+    backdrop-filter:blur(20px) saturate(1.2);-webkit-backdrop-filter:blur(20px) saturate(1.2);
+    border:1px solid var(--glass-border);border-radius:16px;
+    box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  }
+  .exam-chip{background:var(--glass-bg-2);border-color:var(--glass-border)}
+
+  .bento{
+    display:grid;
+    grid-template-columns:minmax(0,1.46fr) minmax(335px,1fr);
+    gap:16px;
+    align-items:start;
+  }
+  .bento-left,.bento-right{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+  .bento-card{
+    position:relative;
+    background:var(--glass-bg);
+    backdrop-filter:blur(20px) saturate(1.25);
+    -webkit-backdrop-filter:blur(20px) saturate(1.25);
+    border:1px solid var(--glass-border);
+    border-radius:22px;
+    padding:20px 22px;
+    box-shadow:var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+    transition:border-color .3s ease, box-shadow .3s ease, background-color .35s ease;
+  }
+  .bento-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin-bottom:14px;
+  }
+  .bento-title{
+    margin:0;font-family:var(--font-body);font-size:.78rem;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+  }
+  .bento-sub{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+  /* ---- Left Hero: Focus Stage Panel ---- */
+  .focus-stage{
+    padding:26px 26px 24px;
+    overflow:visible;
+  }
+  .focus-stage.menu-open{z-index:40}
+  .stage-glow{
+    position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;
+  }
+  .stage-glow::before{
+    content:"";position:absolute;left:-6%;top:-12%;width:66%;height:124%;
+    background:radial-gradient(circle at 42% 48%, var(--ring-glow) 0%, color-mix(in srgb, var(--accent-2) 10%, transparent) 44%, transparent 72%);
+    opacity:.75;transition:opacity .45s ease, background .45s ease;
+  }
+  .focus-stage.running .stage-glow::before{opacity:1}
+  .focus-stage.on-break .stage-glow::before{
+    background:radial-gradient(circle at 42% 48%, rgba(138,180,118,.30) 0%, transparent 70%);
+    opacity:.95;
+  }
+  .focus-stage.done .stage-glow::before{
+    background:radial-gradient(circle at 42% 48%, rgba(236,188,88,.32) 0%, transparent 70%);
+    opacity:1;
+  }
+  .focus-stage.running{
+    border-color:color-mix(in srgb, var(--accent) 44%, var(--glass-border));
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent), var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  }
+  .focus-stage.on-break{border-color:rgba(142,182,120,.42)}
+  .focus-stage.done{border-color:color-mix(in srgb, var(--amber) 48%, var(--glass-border))}
+
+  .stage-layout{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:224px minmax(0,1fr);gap:26px;align-items:center;
+  }
+  .stage-primary{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .ring-wrap{
+    position:relative;width:216px;height:216px;
+    display:grid;place-items:center;
+  }
+  .ring-svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+  .ring-track{fill:none;stroke:var(--ring-track);stroke-width:10}
+  .ring-progress{
+    fill:none;stroke:url(#stageAmberGrad);stroke-width:10;stroke-linecap:round;
+    transition:stroke-dashoffset .28s linear, stroke .3s ease;
+    filter:drop-shadow(0 0 10px var(--ring-glow));
+  }
+  .focus-stage.on-break .ring-progress{stroke:url(#stageSageGrad);filter:drop-shadow(0 0 10px rgba(142,182,120,.38))}
+  .focus-stage.done .ring-progress{stroke:url(#stageGoldGrad);filter:drop-shadow(0 0 12px rgba(240,198,116,.44))}
+
+  .ring-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;pointer-events:none;gap:4px;
+  }
+  .stage-time{
+    font-family:var(--font-body);
+    font-size:2.95rem;font-weight:750;letter-spacing:-.04em;line-height:1;
+    color:var(--heading);
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  }
+  .focus-stage.on-break .stage-time{color:var(--break-text)}
+  .focus-stage.done .stage-time{color:var(--done-text)}
+  .stage-phase{
+    font-size:.76rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);
+  }
+  .focus-stage.running .stage-phase{color:var(--accent)}
+  .focus-stage.on-break .stage-phase{color:var(--break-text)}
+  .focus-stage.done .stage-phase{color:var(--done-text)}
+
+  .stage-actions{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
+  .stage-actions .btn{padding:10px 16px;border-radius:999px;font-size:.86rem}
+  .stage-actions .btn.primary{min-width:104px}
+  .stage-actions .btn.icon-pill{width:40px;height:40px;padding:0;border-radius:999px}
+  .stage-actions .btn:disabled{opacity:.42;cursor:default;pointer-events:none}
+
+  /* ---- Active Session Details (Right side of Focus Stage) ---- */
+  .stage-details{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .stage-top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .stage-live{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.8rem;font-weight:650;color:var(--muted);letter-spacing:.02em;
+  }
+  .stage-live-dot{
+    width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.55;flex:none;
+  }
+  .focus-stage.running .stage-live{color:var(--accent)}
+  .focus-stage.running .stage-live-dot{
+    background:var(--accent);opacity:1;animation:livePulse 2.6s ease-in-out infinite;
+  }
+  .focus-stage.on-break .stage-live{color:var(--break-text)}
+  .focus-stage.on-break .stage-live-dot{background:var(--green);opacity:1}
+  .focus-stage.done .stage-live{color:var(--done-text)}
+  .focus-stage.done .stage-live-dot{background:var(--amber);opacity:1}
+
+  .stage-title{
+    margin:0;
+    font-family:var(--font-display);font-size:1.58rem;font-weight:400;line-height:1.22;
+    color:var(--heading);overflow-wrap:anywhere;
+  }
+  .stage-when{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    font-size:.8rem;color:var(--muted);margin-top:-6px;min-height:1.2em;
+  }
+  .stage-metrics{
+    display:flex;align-items:center;gap:16px;
+    padding:14px 16px;border-radius:16px;
+    background:var(--glass-bg-2);border:1px solid var(--glass-border);
+  }
+  .sec-ring-wrap{position:relative;width:82px;height:82px;flex:none;display:grid;place-items:center}
+  .sec-ring-svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .sec-ring-track{fill:none;stroke:var(--ring-track);stroke-width:7}
+  .sec-ring-fill{
+    fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;
+    transition:stroke-dashoffset .3s linear, stroke .3s ease;
+  }
+  .focus-stage.on-break .sec-ring-fill{stroke:var(--green)}
+  .focus-stage.done .sec-ring-fill{stroke:var(--amber)}
+  .sec-ring-val{
+    position:absolute;font-size:.86rem;font-weight:700;color:var(--heading);
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  }
+  .stage-stat-list{display:flex;flex-direction:column;gap:7px;flex:1;min-width:0}
+  .stage-stat{
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+    font-size:.83rem;color:var(--muted);
+  }
+  .stage-stat strong{
+    color:var(--text-soft);font-weight:650;
+    font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
+  }
+  .stage-empty-cue{
+    font-size:.84rem;color:var(--muted);line-height:1.5;margin:0;
+  }
+  .focus-stage .complete-ring{
+    position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:4;
+    animation:completeRing 1.5s ease-out forwards;
+  }
+  .focus-stage .complete-mark{
+    position:absolute;left:50%;top:48%;z-index:5;pointer-events:none;
+    transform:translate(-50%,-50%);font-size:2.4rem;color:var(--done-text);
+    text-shadow:0 2px 14px rgba(236,188,88,.45);
+    animation:completeMark 1.5s ease-out forwards;
+  }
+
+  /* ---- Bottom-Left: Progress & Quick Ambience Toggles ---- */
+  .progress-bento{padding:18px 22px 20px}
+  .progress-body{
+    display:grid;grid-template-columns:minmax(0,1.25fr) minmax(185px,.95fr);gap:18px;align-items:stretch;
+  }
+  .mini-chart{
+    display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;
+    min-height:118px;padding:12px 10px 6px;border-radius:15px;
+    background:var(--glass-bg-2);border:1px solid var(--glass-border);
+  }
+  .mini-bar-col{
+    display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;
+    cursor:default;
+  }
+  .mini-bar-track{
+    width:100%;max-width:22px;height:78px;border-radius:99px;
+    background:var(--ring-track);display:flex;align-items:flex-end;overflow:hidden;
+  }
+  .mini-bar-fill{
+    width:100%;border-radius:99px;min-height:0;
+    background:linear-gradient(180deg,var(--accent),var(--accent-2));
+    transition:height .35s cubic-bezier(.2,.9,.3,1.15);
+  }
+  .mini-bar-col.today .mini-bar-fill{
+    box-shadow:0 0 12px var(--ring-glow);
+  }
+  .mini-bar-lbl{
+    font-size:.66rem;font-weight:700;color:var(--muted);letter-spacing:.04em;
+  }
+  .mini-bar-col.today .mini-bar-lbl{color:var(--accent)}
+
+  .quick-toggles{
+    display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+    padding:12px 14px;border-radius:15px;
+    background:var(--glass-bg-2);border:1px solid var(--glass-border);
+  }
+  .qt-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-size:.82rem;font-weight:600;color:var(--text-soft);
+  }
+  .qt-row .switch-toggle{width:40px;height:22px}
+  .qt-row .switch-toggle::after{width:16px;height:16px}
+  .qt-row .switch-toggle[aria-checked="true"]::after{transform:translateX(18px)}
+  .qt-settings-btn{
+    width:100%;margin-top:4px;padding:8px 12px;border-radius:11px;font-size:.81rem;
+    position:relative;
+  }
+  .qt-settings-btn .settings-dot{top:8px;right:10px}
+
+  /* ---- Right Column: Compact Monthly Calendar Bento Card ---- */
+  .cal-bento{padding:16px 18px 18px}
+  .cal-bento .cal-head{margin-bottom:0;gap:8px}
+  .cal-bento .cal-title{font-family:var(--font-body);font-size:.96rem;font-weight:700;letter-spacing:.01em}
+  .cal-bento .cal-nav{gap:4px}
+  .cal-bento .cal-nav .btn.small{padding:5px 9px;font-size:.76rem;border-radius:9px}
+  .cal-bento .cal-grid{margin-top:10px;gap:0;border-top:1px solid var(--glass-border);border-left:1px solid var(--glass-border);border-radius:12px;overflow:hidden}
+  .cal-bento .cal-dow{
+    padding:6px 0;font-size:.64rem;
+    background:var(--glass-bg-2);
+    border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);
+  }
+  .cal-bento .cal-day{
+    min-height:38px;padding:4px 5px;gap:2px;border-radius:0;
+    background:transparent;border:none;
+    border-right:1px solid var(--glass-border);border-bottom:1px solid var(--glass-border);
+    align-items:center;justify-content:flex-start;text-align:center;
+  }
+  .cal-bento .cal-day:hover{background:var(--glass-bg-2)}
+  .cal-bento .cal-day.selected{
+    background:color-mix(in srgb, var(--accent) 18%, transparent);
+    box-shadow:inset 0 0 0 1.5px var(--accent);
+  }
+  .cal-bento .cal-day.has-exam{box-shadow:inset 0 -2px 0 var(--c, var(--accent))}
+  .cal-bento .cal-day.selected.has-exam{box-shadow:inset 0 0 0 1.5px var(--accent)}
+  .cal-bento .cal-num{font-size:.76rem;line-height:1.2}
+  .cal-bento .cal-dots{justify-content:center;gap:2px}
+  .cal-bento .cal-dot{width:5px;height:5px}
+  .cal-bento .cal-more{font-size:.58rem}
+
+  /* ---- Right Column: Today's Schedule List Bento Card ---- */
+  .schedule-bento{padding:16px 18px 18px}
+  .schedule-bento .bento-head{margin-bottom:10px}
+  .schedule-day-title{
+    margin:0;font-family:var(--font-body);font-size:.94rem;font-weight:700;color:var(--heading);
+  }
+  .schedule-list{
+    display:flex;flex-direction:column;gap:8px;
+    max-height:245px;overflow-y:auto;padding-right:2px;margin-top:0;
+  }
+  .schedule-list::-webkit-scrollbar{width:5px}
+  .schedule-list::-webkit-scrollbar-thumb{background:var(--glass-border-strong);border-radius:99px}
+
+  /* Compact interactive glass schedule rows (reusing .card) */
+  .schedule-list .card{
+    padding:11px 12px 11px 14px;gap:4px;border-radius:14px;
+    background:var(--glass-bg-2);border:1px solid var(--glass-border);
+    box-shadow:none;cursor:pointer;animation:none;
+  }
+  .schedule-list .card:hover{
+    transform:none;border-color:var(--glass-border-strong);
+    background:color-mix(in srgb, var(--glass-bg-2) 82%, var(--accent) 8%);
+  }
+  .schedule-list .card.selected-stage{
+    border-color:color-mix(in srgb, var(--accent) 55%, var(--glass-border));
+    background:color-mix(in srgb, var(--accent) 12%, var(--glass-bg-2));
+  }
+  .schedule-list .card.running{
+    transform:none;
+    border-color:color-mix(in srgb, var(--accent) 62%, var(--glass-border));
+    box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+  .schedule-list .card::before{display:none}
+  .schedule-list .card::after{top:8px;bottom:8px;width:3px}
+  .schedule-list .card-head{align-items:center;gap:6px}
+  .schedule-list .card-title{
+    font-family:var(--font-body);font-size:.88rem;font-weight:650;line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .schedule-list .row-pill{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  .schedule-list .card-when{margin-top:0;font-size:.73rem;gap:6px}
+  .schedule-list .time{
+    font-size:.82rem;font-weight:700;letter-spacing:-.01em;
+    padding:3px 8px;border-radius:99px;background:var(--ring-track);
+    color:var(--text-soft);flex:none;
+  }
+  .schedule-list .card.running .time{color:var(--accent);background:color-mix(in srgb, var(--accent) 16%, transparent)}
+  .schedule-list .card.on-break .time{color:var(--break-text);background:rgba(138,180,118,.18)}
+  .schedule-list .card.done .time{color:var(--done-text);background:rgba(236,188,88,.18)}
+  .schedule-list .sublabel,.schedule-list .meta,.schedule-list .controls{display:none}
+  .schedule-list .bar{height:3px;border:none;margin-top:4px;background:var(--ring-track)}
+  .schedule-list .card-tools{margin:0}
+  .schedule-list .icon-btn{min-width:26px;min-height:26px;padding:3px 5px;font-size:.86rem}
+  .schedule-list .row-play{color:var(--accent);font-size:.78rem}
+
+  .schedule-bento .empty{
+    padding:22px 10px;margin:0;max-width:none;
+  }
+  .schedule-bento .empty .big{font-size:1.6rem;margin-bottom:6px}
+  .schedule-bento .empty p{font-size:.82rem;margin:3px 0}
+
+  /* ---- Right Column: Quick Start Bento Card ---- */
+  .quick-bento{padding:15px 18px 17px}
+  .quick-bento .bento-head{margin-bottom:10px}
+  .quick-bento .quick{margin-top:0;gap:7px}
+  .quick-bento .tpl-chip{
+    padding:7px 11px;border-radius:999px;font-size:.79rem;
+    background:var(--glass-bg-2);border:1px solid var(--glass-border);box-shadow:none;
+  }
+  .quick-bento .tpl-chip:hover{
+    border-color:color-mix(in srgb, var(--accent) 55%, var(--glass-border));
+    background:color-mix(in srgb, var(--accent) 12%, var(--glass-bg-2));
+  }
+
+  /* ---- Bottom Floating Pill Dock ---- */
+  .floating-dock{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:140;
+    display:inline-flex;align-items:center;gap:8px;padding:6px;
+    border-radius:999px;
+    background:var(--glass-bg-solid);
+    backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);
+    border:1px solid var(--glass-border-strong);
+    box-shadow:0 18px 46px rgba(0,0,0,.48), inset 0 1px 0 var(--glass-highlight);
+  }
+  .floating-dock .btn{border-radius:999px;padding:11px 20px;font-size:.88rem}
+  .floating-dock .btn.ghost{background:var(--glass-bg-2);border-color:var(--glass-border)}
+
+  /* ---- Glassmorphic Modals & Settings ---- */
+  .modal{
+    background:var(--glass-bg-solid);
+    backdrop-filter:blur(24px) saturate(1.25);-webkit-backdrop-filter:blur(24px) saturate(1.25);
+    border:1px solid var(--glass-border-strong);
+    box-shadow:0 28px 70px rgba(0,0,0,.55), inset 0 1px 0 var(--glass-highlight);
+  }
+  .modal.settings-modal{max-width:460px;padding:22px 24px}
+  .modal.stats-modal{max-width:920px;padding:24px 26px}
+  .modal-head-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .modal-head-row h2{margin:0}
+
+  .bg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+  .bg-chip{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:7px 4px;border-radius:11px;
+    border:1px solid var(--glass-border);background:var(--glass-bg-2);
+    color:var(--text-soft);font:inherit;font-size:.71rem;font-weight:650;cursor:pointer;
+    transition:.15s;
+  }
+  .bg-chip:hover{border-color:var(--glass-border-strong)}
+  .bg-chip.active{
+    border-color:var(--accent);
+    background:color-mix(in srgb, var(--accent) 18%, var(--glass-bg-2));
+    color:var(--heading);
+    box-shadow:0 0 0 2px var(--focus-ring);
+  }
+  .bg-swatch{
+    width:100%;height:26px;border-radius:7px;background-size:cover;background-position:center;
+    border:1px solid rgba(255,255,255,.12);
+  }
+  .bg-upload-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .bg-upload-status{font-size:.74rem;color:var(--muted);margin-left:auto}
+
+  /* ---- Free-floating Sticky Notes with soft translucent glass border ---- */
+  .sticker{
+    border:1px solid rgba(255,255,255,.26);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+    border-radius:10px;
+  }
+  html[data-theme="dark"] .sticker{
+    box-shadow:0 2px 6px rgba(0,0,0,.35), 0 18px 38px rgba(0,0,0,.48), inset 0 1px 0 rgba(255,255,255,.28);
+  }
+
+  /* ---- Responsive breakpoints ---- */
+  @media (max-width:940px){
+    .bento{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .stage-layout{grid-template-columns:1fr;text-align:center;gap:20px}
+    .stage-top-row{justify-content:center}
+    .stage-when{justify-content:center}
+    .progress-body{grid-template-columns:1fr}
+    .bg-grid{grid-template-columns:repeat(3,1fr)}
+    header{padding:18px 16px 10px;justify-content:space-between;text-align:left}
+    .brand{justify-content:flex-start}
+    main.bento-main{padding:4px 16px 100px}
+    .floating-dock{bottom:14px;max-width:calc(100vw - 24px)}
+    .floating-dock .btn{padding:10px 15px;font-size:.84rem}
+  }
 </style>
 </head>
 <body>
+
+<!-- Customizable full-screen blurred photo backdrop -->
+<div class="bg-stage" aria-hidden="true">
+  <div class="bg-photo" id="bgPhoto"></div>
+  <div class="bg-tint"></div>
+</div>
+
+<!-- Subtle organic rising steam behind glass panels -->
+<canvas class="steam-layer" id="steamCanvas" aria-hidden="true"></canvas>
 
 <header>
   <div class="brand">
@@ -1336,116 +1863,311 @@
     </div>
   </div>
 
-  <!-- Live clock, read from the computer's system time (a readout, not a button) -->
-  <div class="clock" aria-label="Current time">
-    <span class="clock-time" id="clockTime">--:--:--</span>
-    <span class="clock-date" id="clockDate"></span>
-  </div>
-
-  <div class="header-actions">
-    <div class="select-wrap">
-      <select id="presetSelect" aria-label="Theme preset">
-        <option value="cafe">☕ Café</option>
-        <option value="midnight">📚 Midnight Library</option>
-        <option value="forest">🌲 Forest Cabin</option>
-        <option value="rainy">🌧️ Rainy Window</option>
-      </select>
+  <!-- Clean unboxed live clock & date readout -->
+  <div class="header-right">
+    <button class="btn ghost small" id="installBtn" hidden title="Install Focus Events as an app on this device">⬇ Install app</button>
+    <div class="clock" aria-label="Current time">
+      <span class="clock-time" id="clockTime">--:--:--</span>
+      <span class="clock-date" id="clockDate"></span>
     </div>
-
-    <!-- One gear holds everything secondary: theme, sound, notifications, stats -->
-    <div class="settings-wrap" id="settingsWrap">
-      <button class="btn ghost icon-round settings-btn" id="settingsBtn"
-              aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel"
-              aria-label="Settings" title="Settings">
-        <span class="gear-icon" aria-hidden="true">⚙️</span>
-        <span class="settings-dot" aria-hidden="true"></span>
-      </button>
-
-      <div class="settings-panel" id="settingsPanel" role="group" aria-label="Settings">
-        <div class="settings-head">Settings</div>
-
-        <div class="settings-row">
-          <div>
-            <div class="settings-name">Night mode</div>
-            <div class="settings-sub">Dim the room, keep the focus</div>
-          </div>
-          <button type="button" class="switch-toggle" id="themeToggle" role="switch"
-                  aria-checked="false" aria-label="Switch to dark mode"></button>
-        </div>
-
-        <div class="settings-section">
-          <div class="ambient-head">
-            <div class="ambient-title">Ambient sounds</div>
-            <button type="button" class="ambient-mute" id="ambientMuteBtn" aria-pressed="false"
-                    title="Quick toggle or mute ambient sound">🔇 Off</button>
-          </div>
-          <div class="ambient-options" id="ambientOptions">
-            <button type="button" class="sound-chip active" data-sound="none">Off</button>
-            <button type="button" class="sound-chip" data-sound="cafe">☕ Quiet café</button>
-            <button type="button" class="sound-chip" data-sound="rain">Rain</button>
-            <button type="button" class="sound-chip" data-sound="brown">Brown noise</button>
-            <button type="button" class="sound-chip" data-sound="fire">Fireplace</button>
-            <button type="button" class="sound-chip" data-sound="pad">Warm pad</button>
-          </div>
-          <p class="ambient-desc" id="ambientDesc">Quiet café layers soft room warmth with distant espresso steam and a gentle door bell.</p>
-          <label class="ambient-vol" id="ambientVolWrap">
-            <span class="ambient-vol-head">
-              <span>Volume</span>
-              <span class="ambient-vol-val" id="ambientVolVal">35%</span>
-            </span>
-            <input type="range" id="ambientVol" min="0" max="100" value="35" />
-          </label>
-        </div>
-
-        <div class="settings-section settings-notif">
-          <div class="ambient-title">Notifications</div>
-          <div class="notif-row">
-            <div>
-              <div class="notif-name">Desktop notifications</div>
-              <div class="notif-status" id="notifStatus"></div>
-            </div>
-            <button type="button" class="btn small primary" id="notifToggle">Turn on</button>
-          </div>
-          <label class="notif-label">
-            Remind me about scheduled events
-            <select class="field" id="remindLead">
-              <option value="-1">Off</option>
-              <option value="0">At start time</option>
-              <option value="5">5 min before</option>
-              <option value="10">10 min before</option>
-              <option value="15">15 min before</option>
-              <option value="30">30 min before</option>
-            </select>
-          </label>
-          <button type="button" class="btn ghost small" id="notifTest">Send a test notification</button>
-          <p class="muted-note">Notifications appear when you're in another tab or app. Reminders work while this page is open — close it and they stop.</p>
-        </div>
-
-        <button type="button" class="settings-link" id="statsBtn" aria-controls="stats" aria-expanded="false">
-          <span aria-hidden="true">📊</span> Your progress &amp; statistics
-        </button>
-      </div>
-    </div>
-
-    <button class="btn ghost" id="installBtn" hidden title="Install Focus Events as an app on this device">⬇ Install app</button>
-
-    <button class="btn ghost" id="stickerBtn"
-            title="Pin a sticky note on this page">＋ Sticker</button>
-
-    <button class="btn primary" id="openBtn">＋ Create Event</button>
   </div>
 </header>
 
-<main>
+<main class="bento-main">
   <!-- ============ Exam countdown strip ============ -->
   <div class="exam-strip" id="examStrip" hidden aria-label="Upcoming exams"></div>
 
-  <!-- ============ Statistics ============ -->
-  <section class="cal stats" id="stats" aria-label="Statistics">
-    <div class="cal-head">
-      <h2 class="cal-title">Your progress</h2>
+  <!-- ============ Editorial Bento Grid ============ -->
+  <div class="bento">
+    <!-- LEFT COLUMN: Hero Focus Stage + Compact Progress & Ambience -->
+    <div class="bento-left">
+      <section class="bento-card focus-stage" id="focusStage" aria-label="Focus Stage">
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-layout">
+          <div class="stage-primary">
+            <div class="ring-wrap">
+              <svg class="ring-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="stageAmberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f5b04c" />
+                    <stop offset="100%" stop-color="#c9653c" />
+                  </linearGradient>
+                  <linearGradient id="stageSageGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#a8c98a" />
+                    <stop offset="100%" stop-color="#6c9458" />
+                  </linearGradient>
+                  <linearGradient id="stageGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f7d07a" />
+                    <stop offset="100%" stop-color="#d4983a" />
+                  </linearGradient>
+                </defs>
+                <circle class="ring-track" cx="110" cy="110" r="94" />
+                <circle class="ring-progress" id="stageMainRing" cx="110" cy="110" r="94"
+                        stroke-dasharray="590.62" stroke-dashoffset="590.62" />
+              </svg>
+              <div class="ring-center">
+                <div class="stage-time" id="stageTime">45:00</div>
+                <div class="stage-phase" id="stagePhase">Focus</div>
+              </div>
+            </div>
+            <div class="stage-actions">
+              <button type="button" class="btn primary" id="stageToggle">Start</button>
+              <button type="button" class="btn ghost" id="stageReset">Reset</button>
+              <button type="button" class="btn ghost icon-pill" id="stageExpand" title="Full-screen focus mode" aria-label="Full-screen focus mode">⛶</button>
+            </div>
+          </div>
+
+          <div class="stage-details">
+            <div class="stage-top-row">
+              <div class="stage-live" id="stageLive">
+                <span class="stage-live-dot" aria-hidden="true"></span>
+                <span id="stageLiveText">Ready when you are</span>
+              </div>
+              <div class="card-tools" id="stageTools">
+                <button type="button" class="icon-btn card-gear" id="stageMenuBtn" aria-haspopup="menu" aria-expanded="false" title="Session actions" aria-label="Session actions"><span class="gear-glyph" aria-hidden="true">⚙</span></button>
+                <div class="card-menu" role="menu" id="stageMenu">
+                  <button type="button" role="menuitem" data-stage-act="tpl"><span class="mi" aria-hidden="true">☆</span>Save as template</button>
+                  <button type="button" role="menuitem" data-stage-act="note"><span class="mi" aria-hidden="true">📝</span>Session note</button>
+                  <button type="button" role="menuitem" data-stage-act="edit"><span class="mi" aria-hidden="true">✎</span>Edit event</button>
+                  <button type="button" role="menuitem" data-stage-act="focus"><span class="mi" aria-hidden="true">⛶</span>Focus mode</button>
+                  <button type="button" role="menuitem" data-stage-act="remove"><span class="mi" aria-hidden="true">×</span>Delete event</button>
+                </div>
+              </div>
+            </div>
+
+            <h2 class="stage-title" id="stageTitle">The café is quiet</h2>
+            <div class="stage-when" id="stageWhen"></div>
+
+            <div class="stage-metrics" id="stageMetrics">
+              <div class="sec-ring-wrap">
+                <svg class="sec-ring-svg" viewBox="0 0 96 96" aria-hidden="true">
+                  <circle class="sec-ring-track" cx="48" cy="48" r="39" />
+                  <circle class="sec-ring-fill" id="stageSecRing" cx="48" cy="48" r="39"
+                          stroke-dasharray="245.04" stroke-dashoffset="245.04" />
+                </svg>
+                <span class="sec-ring-val" id="stageSecPct">0%</span>
+              </div>
+              <div class="stage-stat-list">
+                <div class="stage-stat"><span>Focus</span><strong id="stageStatFocus">45m</strong></div>
+                <div class="stage-stat"><span>Est. break</span><strong id="stageStatBreak">5m</strong></div>
+                <div class="stage-stat"><span>Status</span><strong id="stageStatMeta">Ready</strong></div>
+              </div>
+            </div>
+
+            <p class="stage-empty-cue" id="stageEmptyCue">Pick a Quick Start session or tap <strong>＋ Create Event</strong> below to brew your next focus block.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom-Left: Compact Progress Bar Chart + Quick Ambience Switches -->
+      <section class="bento-card progress-bento" aria-label="Daily progress and ambience">
+        <div class="bento-head">
+          <h2 class="bento-title">Progress</h2>
+          <span class="bento-sub" id="miniProgressMeta">0m today</span>
+          <button type="button" class="btn ghost small" id="statsBtn" aria-controls="statsOverlay" aria-expanded="false">📊 Full stats</button>
+        </div>
+        <div class="progress-body">
+          <div class="mini-chart" id="miniBars" aria-label="Last 7 days focus minutes"></div>
+          <div class="quick-toggles">
+            <div class="qt-row">
+              <span>Glow</span>
+              <button type="button" class="switch-toggle" id="quickGlowToggle" role="switch" aria-checked="true" aria-label="Toggle warm glow"></button>
+            </div>
+            <div class="qt-row">
+              <span>Sound</span>
+              <button type="button" class="switch-toggle" id="quickSoundToggle" role="switch" aria-checked="false" aria-label="Toggle quiet café sound"></button>
+            </div>
+            <div class="qt-row">
+              <span>Night Dim</span>
+              <button type="button" class="switch-toggle" id="quickDimToggle" role="switch" aria-checked="false" aria-label="Toggle night dim mode"></button>
+            </div>
+            <button type="button" class="btn ghost small qt-settings-btn settings-btn" id="settingsBtn"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsOverlay">
+              <span class="gear-icon" aria-hidden="true">⚙️</span> Settings
+              <span class="settings-dot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Compact Calendar + Today's Schedule + Quick Start -->
+    <div class="bento-right">
+      <section class="bento-card cal-bento" id="cal" aria-label="Calendar">
+        <div class="cal-head">
+          <h2 class="cal-title" id="calTitle"></h2>
+          <div class="cal-nav">
+            <button type="button" class="btn ghost small" id="calPrev" aria-label="Previous month" title="Previous month">‹</button>
+            <button type="button" class="btn ghost small" id="calToday">Today</button>
+            <button type="button" class="btn ghost small" id="calNext" aria-label="Next month" title="Next month">›</button>
+            <button type="button" class="btn ghost small" id="calAddExam" title="Add an exam on the selected day" aria-label="Add exam">🎓</button>
+            <button type="button" class="btn ghost small" id="calExport" title="Export backup (JSON)" aria-label="Export backup">⬇</button>
+            <button type="button" class="btn ghost small" id="calImport" title="Import backup (JSON)" aria-label="Import backup">⬆</button>
+            <input type="file" id="calImportFile" accept="application/json,.json" hidden />
+          </div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </section>
+
+      <section class="bento-card schedule-bento" aria-label="Today's Schedule">
+        <div class="bento-head">
+          <h2 class="schedule-day-title" id="dayTitle">Today's Schedule</h2>
+          <div class="bento-sub" id="dayMeta"></div>
+        </div>
+        <div class="empty" id="emptyState">
+          <div class="big">☕</div>
+          <p><strong id="emptyTitle">The café is quiet.</strong></p>
+          <p id="emptyText">Create a session or pick a Quick Start below.</p>
+        </div>
+        <div class="schedule-list" id="grid"></div>
+      </section>
+
+      <section class="bento-card quick-bento" id="quickBento" aria-label="Quick Start">
+        <div class="bento-head">
+          <h2 class="bento-title">Quick Start</h2>
+          <button type="button" class="icon-btn" id="quickGearBtn" title="Manage templates" aria-label="Manage templates">⚙</button>
+        </div>
+        <div class="quick" id="quickBar" aria-label="Quick start from a template"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ============ Bottom Floating Pill Dock ============ -->
+<nav class="floating-dock" aria-label="Quick actions">
+  <button type="button" class="btn primary" id="openBtn">＋ Create Event</button>
+  <button type="button" class="btn ghost" id="stickerBtn" title="Pin a sticky note on this page">＋ Sticker</button>
+</nav>
+
+<!-- ============ Sticky notes float freely above the bento grid ============ -->
+<div class="sticker-layer" id="stickerLayer" aria-label="Sticky notes"></div>
+
+<!-- ============ Focus mode overlay ============ -->
+<div class="focus-overlay" id="focusOverlay" aria-hidden="true">
+  <button class="focus-exit" id="focusExit" aria-label="Exit focus mode" title="Exit focus mode">✕</button>
+  <div class="focus-inner">
+    <div class="focus-name" id="focusName"></div>
+    <div class="focus-time" id="focusTime">00:00</div>
+    <div class="focus-sub" id="focusSub"></div>
+    <div class="focus-bar"><div class="focus-bar-fill" id="focusBar"></div></div>
+    <div class="focus-controls">
+      <button class="btn primary" id="focusToggle">Pause</button>
+      <button class="btn ghost" id="focusReset">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Settings Glass Modal ============ -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal settings-modal" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-head-row">
+      <h2 id="settingsModalTitle">Settings</h2>
+      <button type="button" class="btn ghost small" id="settingsClose" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="settings-row">
+      <div>
+        <div class="settings-name">Night mode</div>
+        <div class="settings-sub">Editorial dark glass or warm daylight</div>
+      </div>
+      <button type="button" class="switch-toggle" id="themeToggle" role="switch"
+              aria-checked="true" aria-label="Switch to light mode"></button>
+    </div>
+
+    <div class="settings-section">
+      <div class="ambient-title">Themes</div>
+      <div class="theme-options" id="presetOptions" role="group" aria-label="Themes">
+        <button type="button" class="sound-chip" data-preset="cafe" aria-pressed="false" title="Café">☕ Café</button>
+        <button type="button" class="sound-chip" data-preset="midnight" aria-pressed="false" title="Midnight Library">📚 Midnight</button>
+        <button type="button" class="sound-chip" data-preset="forest" aria-pressed="false" title="Forest Cabin">🌲 Forest</button>
+        <button type="button" class="sound-chip" data-preset="rainy" aria-pressed="false" title="Rainy Window">🌧️ Rainy</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ambient-title">Background Image</div>
+      <div class="bg-grid" id="bgPresets" role="group" aria-label="Background presets">
+        <button type="button" class="bg-chip" data-bg="cafe">
+          <span class="bg-swatch" style="background-image:url('backgrounds/cafe.jpg')"></span>Café
+        </button>
+        <button type="button" class="bg-chip" data-bg="library">
+          <span class="bg-swatch" style="background-image:url('backgrounds/library.jpg')"></span>Library
+        </button>
+        <button type="button" class="bg-chip" data-bg="forest">
+          <span class="bg-swatch" style="background-image:url('backgrounds/forest.jpg')"></span>Forest
+        </button>
+        <button type="button" class="bg-chip" data-bg="rainy">
+          <span class="bg-swatch" style="background-image:url('backgrounds/rainy.jpg')"></span>Rainy
+        </button>
+        <button type="button" class="bg-chip" data-bg="minimal">
+          <span class="bg-swatch" style="background:linear-gradient(135deg,#2a211b,#120e0b)"></span>Minimal
+        </button>
+      </div>
+      <div class="bg-upload-row">
+        <button type="button" class="btn ghost small" id="bgUploadBtn">📷 Upload photo</button>
+        <button type="button" class="btn ghost small" id="bgClearBtn" hidden>Reset</button>
+        <span class="bg-upload-status" id="bgStatus">Warm café interior</span>
+        <input type="file" id="bgUploadFile" accept="image/*" hidden />
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="ambient-head">
+        <div class="ambient-title">Ambient sounds</div>
+        <button type="button" class="ambient-mute" id="ambientMuteBtn" aria-pressed="false"
+                title="Quick toggle or mute ambient sound">☕ Play café</button>
+      </div>
+      <div class="ambient-options" id="ambientOptions">
+        <button type="button" class="sound-chip active" data-sound="none">Off</button>
+        <button type="button" class="sound-chip" data-sound="cafe">☕ Quiet café</button>
+        <button type="button" class="sound-chip" data-sound="rain">Rain</button>
+        <button type="button" class="sound-chip" data-sound="brown">Brown noise</button>
+        <button type="button" class="sound-chip" data-sound="fire">Fireplace</button>
+        <button type="button" class="sound-chip" data-sound="pad">Warm pad</button>
+      </div>
+      <p class="ambient-desc" id="ambientDesc">Quiet café layers soft room warmth with distant espresso steam and a gentle door bell.</p>
+      <label class="ambient-vol" id="ambientVolWrap">
+        <span class="ambient-vol-head">
+          <span>Volume</span>
+          <span class="ambient-vol-val" id="ambientVolVal">35%</span>
+        </span>
+        <input type="range" id="ambientVol" min="0" max="100" value="35" />
+      </label>
+    </div>
+
+    <div class="settings-section settings-notif">
+      <div class="ambient-title">Notifications</div>
+      <div class="notif-row">
+        <div>
+          <div class="notif-name">Desktop notifications</div>
+          <div class="notif-status" id="notifStatus"></div>
+        </div>
+        <button type="button" class="btn small primary" id="notifToggle">Turn on</button>
+      </div>
+      <label class="notif-label">
+        Remind me about scheduled events
+        <select class="field" id="remindLead">
+          <option value="-1">Off</option>
+          <option value="0">At start time</option>
+          <option value="5">5 min before</option>
+          <option value="10">10 min before</option>
+          <option value="15">15 min before</option>
+          <option value="30">30 min before</option>
+        </select>
+      </label>
+      <button type="button" class="btn ghost small" id="notifTest">Send a test notification</button>
+      <p class="muted-note">Notifications appear when you're in another tab or app. Reminders work while this page is open — close it and they stop.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Full Statistics Glass Modal ============ -->
+<div class="overlay" id="statsOverlay">
+  <div class="modal stats-modal" id="stats" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="cal-head" style="margin-bottom:16px">
+      <h2 class="cal-title" id="statsModalTitle" style="font-size:1.34rem">Your progress &amp; statistics</h2>
       <div class="cal-nav">
-        <button class="btn ghost small" id="statsClose" aria-label="Close statistics" title="Close statistics">✕</button>
+        <button type="button" class="btn ghost small" id="statsClose" aria-label="Close statistics" title="Close statistics">✕</button>
       </div>
     </div>
 
@@ -1515,68 +2237,6 @@
           <button type="submit" class="btn ghost small">＋ Add</button>
         </form>
       </div>
-    </div>
-  </section>
-
-  <div class="day-head">
-    <button type="button" class="day-toggle" id="dayToggle" aria-controls="cal" aria-expanded="false"
-            title="Show calendar">
-      <span class="day-toggle-icon" aria-hidden="true">📅</span>
-      <span class="day-title" id="dayTitle"></span>
-      <span class="day-chev" id="dayChev" aria-hidden="true">▾</span>
-    </button>
-    <div class="day-meta" id="dayMeta"></div>
-  </div>
-
-  <!-- ============ Quick start (templates) ============ -->
-  <div class="quick" id="quickBar" hidden aria-label="Quick start from a template"></div>
-
-  <div class="empty" id="emptyState">
-    <div class="big">☕</div>
-    <p><strong id="emptyTitle">The café is quiet.</strong></p>
-    <p id="emptyText">Pull up a chair and create your first session — e.g. “Mathematical Analysis” for 45 minutes.</p>
-  </div>
-  <div class="grid" id="grid"></div>
-</main>
-
-<!-- ============ Sticky notes float on a layer of their own ============ -->
-<div class="sticker-layer" id="stickerLayer" aria-label="Sticky notes"></div>
-
-<!-- ============ Focus mode overlay ============ -->
-<div class="focus-overlay" id="focusOverlay" aria-hidden="true">
-  <button class="focus-exit" id="focusExit" aria-label="Exit focus mode" title="Exit focus mode">✕</button>
-  <div class="focus-inner">
-    <div class="focus-name" id="focusName"></div>
-    <div class="focus-time" id="focusTime">00:00</div>
-    <div class="focus-sub" id="focusSub"></div>
-    <div class="focus-bar"><div class="focus-bar-fill" id="focusBar"></div></div>
-    <div class="focus-controls">
-      <button class="btn primary" id="focusToggle">Pause</button>
-      <button class="btn ghost" id="focusReset">Reset</button>
-    </div>
-  </div>
-</div>
-
-<!-- ============ Calendar Modal ============ -->
-<div class="overlay" id="cal">
-  <div class="modal cal-modal" role="dialog" aria-modal="true" aria-labelledby="calTitle">
-    <div class="cal-head">
-      <h2 class="cal-title" id="calTitle"></h2>
-      <div class="cal-nav">
-        <button type="button" class="btn ghost small" id="calPrev" aria-label="Previous month" title="Previous month">‹</button>
-        <button type="button" class="btn ghost small" id="calToday">Today</button>
-        <button type="button" class="btn ghost small" id="calNext" aria-label="Next month" title="Next month">›</button>
-        <button type="button" class="btn ghost small" id="calAddExam" title="Add an exam on the selected day">🎓 Exam</button>
-        <button type="button" class="btn ghost small" id="calExport" title="Download a backup of all events (JSON)">⬇ Export</button>
-        <button type="button" class="btn ghost small" id="calImport" title="Restore events from a backup file">⬆ Import</button>
-        <button type="button" class="btn ghost small" id="calClose" aria-label="Close calendar" title="Close calendar">✕</button>
-        <input type="file" id="calImportFile" accept="application/json,.json" hidden />
-      </div>
-    </div>
-    <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-foot">
-      <div class="cal-selected-info" id="calSelectedInfo"></div>
-      <button type="button" class="btn primary" id="calCreateBtn">＋ Create Event</button>
     </div>
   </div>
 </div>
@@ -1831,8 +2491,8 @@
   const PRESET_KEY = "focusEventsPreset";
   const PRESETS = ["cafe", "midnight", "forest", "rainy"];
 
-  const themeToggle  = document.getElementById("themeToggle");
-  const presetSelect = document.getElementById("presetSelect");
+  const themeToggle   = document.getElementById("themeToggle");
+  const presetOptions = document.getElementById("presetOptions");
 
   function storedTheme() {
     try { const v = localStorage.getItem(THEME_KEY); return (v === "light" || v === "dark") ? v : null; }
@@ -1851,6 +2511,15 @@
     themeToggle.title = label;
   }
 
+  function applyPresetUI(preset) {
+    if (!presetOptions) return;
+    presetOptions.querySelectorAll("[data-preset]").forEach(function (chip) {
+      const on = chip.dataset.preset === preset;
+      chip.classList.toggle("active", on);
+      chip.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   function setTheme(theme, persist) {
     rootEl.setAttribute("data-theme", theme);
     applyThemeUI(theme);
@@ -1858,29 +2527,336 @@
     lastFavKey = "";
     updateFavicon();
     updateThemeColor();
+    refreshSteamStyle();
   }
 
   function setPreset(preset, persist) {
     rootEl.setAttribute("data-preset", preset);
-    presetSelect.value = preset;
+    applyPresetUI(preset);
     if (persist) { try { localStorage.setItem(PRESET_KEY, preset); } catch (e) {} }
+    // Sync matching background preset when user isn't using a custom photo or minimal mode
+    if (typeof applyPresetBackgroundSync === "function") applyPresetBackgroundSync(preset);
     lastFavKey = "";
     updateFavicon();
     updateThemeColor();
+    refreshSteamStyle();
+  }
+
+  /* =========================================================
+     GLOW, NIGHT DIM & CUSTOMIZABLE IMAGE BACKGROUND
+     ========================================================= */
+  const GLOW_KEY = "focusEventsGlow";
+  const DIM_KEY  = "focusEventsDim";
+  const BG_KEY   = "focusEventsBgPreset";
+  const BG_PRESETS = {
+    cafe:    { url: "backgrounds/cafe.jpg",    label: "Warm café interior" },
+    library: { url: "backgrounds/library.jpg", label: "Midnight study library" },
+    forest:  { url: "backgrounds/forest.jpg",  label: "Forest cabin twilight" },
+    rainy:   { url: "backgrounds/rainy.jpg",   label: "Rainy café window" },
+    minimal: { url: "",                        label: "Minimal dark backdrop" }
+  };
+  const PRESET_TO_BG = { cafe: "cafe", midnight: "library", forest: "forest", rainy: "rainy" };
+
+  const quickGlowToggle = document.getElementById("quickGlowToggle");
+  const quickDimToggle  = document.getElementById("quickDimToggle");
+  const quickSoundToggle = document.getElementById("quickSoundToggle");
+  const bgPhotoEl   = document.getElementById("bgPhoto");
+  const bgPresetsEl = document.getElementById("bgPresets");
+  const bgUploadBtn = document.getElementById("bgUploadBtn");
+  const bgUploadFile = document.getElementById("bgUploadFile");
+  const bgClearBtn  = document.getElementById("bgClearBtn");
+  const bgStatusEl  = document.getElementById("bgStatus");
+
+  function setGlow(on, persist) {
+    rootEl.setAttribute("data-glow", on ? "on" : "off");
+    if (quickGlowToggle) quickGlowToggle.setAttribute("aria-checked", on ? "true" : "false");
+    if (persist) { try { localStorage.setItem(GLOW_KEY, on ? "on" : "off"); } catch (e) {} }
+  }
+  function setDim(on, persist) {
+    rootEl.setAttribute("data-dim", on ? "on" : "off");
+    if (quickDimToggle) quickDimToggle.setAttribute("aria-checked", on ? "true" : "false");
+    if (persist) { try { localStorage.setItem(DIM_KEY, on ? "on" : "off"); } catch (e) {} }
+  }
+  setGlow(rootEl.getAttribute("data-glow") !== "off", false);
+  setDim(rootEl.getAttribute("data-dim") === "on", false);
+
+  if (quickGlowToggle) {
+    quickGlowToggle.addEventListener("click", function () {
+      setGlow(rootEl.getAttribute("data-glow") === "off", true);
+    });
+  }
+  if (quickDimToggle) {
+    quickDimToggle.addEventListener("click", function () {
+      setDim(rootEl.getAttribute("data-dim") !== "on", true);
+    });
+  }
+
+  function applyBackgroundUI() {
+    if (!bgPhotoEl) return;
+    const custom = settings.customBg;
+    const key = BG_PRESETS[settings.bgPreset] ? settings.bgPreset : "cafe";
+    if (custom) {
+      bgPhotoEl.classList.remove("minimal");
+      bgPhotoEl.style.backgroundImage = 'url("' + custom.replace(/"/g, "") + '")';
+    } else if (key === "minimal") {
+      bgPhotoEl.classList.add("minimal");
+      bgPhotoEl.style.backgroundImage = "none";
+    } else {
+      bgPhotoEl.classList.remove("minimal");
+      bgPhotoEl.style.backgroundImage = 'url("' + BG_PRESETS[key].url + '")';
+    }
+    if (bgPresetsEl) {
+      bgPresetsEl.querySelectorAll("[data-bg]").forEach(function (c) {
+        c.classList.toggle("active", !custom && c.dataset.bg === key);
+      });
+    }
+    if (bgClearBtn) bgClearBtn.hidden = !custom;
+    if (bgStatusEl) bgStatusEl.textContent = custom ? "Custom photo active" : BG_PRESETS[key].label;
+  }
+
+  function setBackgroundPreset(key, persist) {
+    if (!BG_PRESETS[key]) key = "cafe";
+    settings.bgPreset = key;
+    settings.customBg = "";
+    if (persist) {
+      saveSetting("bgPreset", key);
+      saveSetting("customBg", "");
+      try { localStorage.setItem(BG_KEY, key); } catch (e) {}
+    }
+    applyBackgroundUI();
+  }
+
+  function applyPresetBackgroundSync(themePreset) {
+    if (settings.customBg || settings.bgPreset === "minimal") return;
+    const mapped = PRESET_TO_BG[themePreset] || "cafe";
+    setBackgroundPreset(mapped, true);
+  }
+
+  // Paint cached preset background right away (before IndexedDB finishes loading)
+  (function () {
+    if (!bgPhotoEl) return;
+    let initBg = "cafe";
+    try {
+      const savedBg = localStorage.getItem(BG_KEY);
+      if (savedBg && BG_PRESETS[savedBg]) initBg = savedBg;
+    } catch (e) {}
+    if (initBg === "minimal") {
+      bgPhotoEl.classList.add("minimal");
+      bgPhotoEl.style.backgroundImage = "none";
+    } else {
+      bgPhotoEl.style.backgroundImage = 'url("' + BG_PRESETS[initBg].url + '")';
+    }
+  })();
+
+  if (bgPresetsEl) {
+    bgPresetsEl.addEventListener("click", function (e) {
+      const btn = e.target.closest("[data-bg]");
+      if (!btn) return;
+      setBackgroundPreset(btn.dataset.bg, true);
+    });
+  }
+  if (bgUploadBtn && bgUploadFile) {
+    bgUploadBtn.addEventListener("click", function () { bgUploadFile.click(); });
+    bgUploadFile.addEventListener("change", function () {
+      const file = bgUploadFile.files && bgUploadFile.files[0];
+      bgUploadFile.value = "";
+      if (!file || !file.type.startsWith("image/")) {
+        toast("Please choose an image file (JPG, PNG, WebP).", "break");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        const img = new Image();
+        img.onload = function () {
+          // Downscale gently so large photos stay snappy in IndexedDB + GPU blur
+          const maxDim = 1440;
+          let w = img.naturalWidth || 1280, h = img.naturalHeight || 720;
+          if (w > maxDim || h > maxDim) {
+            const ratio = Math.min(maxDim / w, maxDim / h);
+            w = Math.max(1, Math.round(w * ratio));
+            h = Math.max(1, Math.round(h * ratio));
+          }
+          const c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          const cx = c.getContext("2d");
+          cx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL("image/jpeg", 0.80);
+          saveSetting("customBg", dataUrl);
+          applyBackgroundUI();
+          toast("📷 Background photo updated.", "good");
+        };
+        img.onerror = function () { toast("⚠️ Couldn't load that image.", "break"); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if (bgClearBtn) {
+    bgClearBtn.addEventListener("click", function () {
+      setBackgroundPreset(settings.bgPreset || "cafe", true);
+      toast("Background reset to preset.", "good");
+    });
+  }
+
+  /* =========================================================
+     SUBTLE ORGANIC RISING STEAM (Strictly Behind Glass Panels)
+     ========================================================= */
+  const steamCanvas = document.getElementById("steamCanvas");
+  const steamCtx = steamCanvas ? steamCanvas.getContext("2d") : null;
+  const steamMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  let steamRgb = "248,232,210", steamHi = "255,246,232", steamAlpha = 0.11;
+  let steamW = 0, steamH = 0, steamRaf = 0, steamLast = 0, steamTime = 0;
+
+  const STEAM_SEED = Math.random() * 10000;
+  function hash2(ix, iy) {
+    const n = Math.sin(ix * 127.1 + iy * 311.7 + STEAM_SEED) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function noise2(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  function fbm2(x, y) {
+    let v = 0, amp = 0.54, freq = 1;
+    for (let i = 0; i < 3; i++) {
+      v += (noise2(x * freq, y * freq) * 2 - 1) * amp;
+      freq *= 2.04; amp *= 0.48;
+    }
+    return v;
+  }
+  const plumeFlow = { gust: 0, gustTarget: 0, nextGust: 0, flowOffset: Math.random() * 100 };
+  const STEAM_STRANDS = [
+    { seed:  4.2, widthBase: 22, widthGrow: 38, rippleAmp: 18, rippleFreq: 3.4, speed: 0.30, alphaMult: 0.45, hi: false },
+    { seed: 14.9, widthBase: 12, widthGrow: 22, rippleAmp: 24, rippleFreq: 4.3, speed: 0.36, alphaMult: 0.62, hi: true  },
+    { seed: 28.6, widthBase:  6, widthGrow: 10, rippleAmp: 28, rippleFreq: 5.2, speed: 0.42, alphaMult: 0.78, hi: true  }
+  ];
+
+  function drawSteamFrame() {
+    if (!steamCtx || !steamW || !steamH) return;
+    steamCtx.clearRect(0, 0, steamW, steamH);
+    const t = steamTime + plumeFlow.flowOffset;
+    const steps = 48;
+    const yBottom = steamH * 1.04, yTop = steamH * 0.14, spanY = yBottom - yTop;
+    const cx0 = steamW * 0.36;
+    const scaleX = Math.min(steamW, 1280) / 1280;
+    const spineX = new Array(steps + 1), spineY = new Array(steps + 1);
+    for (let i = 0; i <= steps; i++) {
+      const s = i / steps;
+      const y = yBottom - s * spanY;
+      spineX[i] = cx0 + fbm2(s * 1.5 - t * 0.15, t * 0.07 + 1.9) * 110 * scaleX * Math.pow(s, 0.8)
+                      + plumeFlow.gust * 78 * scaleX * Math.pow(s, 1.3);
+      spineY[i] = y;
+    }
+    for (let k = 0; k < STEAM_STRANDS.length; k++) {
+      const st = STEAM_STRANDS[k];
+      const leftPts = new Array(steps + 1), rightPts = new Array(steps + 1);
+      for (let i = 0; i <= steps; i++) {
+        const s = i / steps;
+        const curl = fbm2(s * st.rippleFreq - t * st.speed, st.seed + t * 0.09) * st.rippleAmp * scaleX * (0.28 + 0.9 * s);
+        const cx = spineX[i] + curl;
+        const pinch = 0.74 + 0.38 * noise2(s * st.rippleFreq - t * st.speed, st.seed + 5.1);
+        const hw = (st.widthBase + st.widthGrow * s) * pinch;
+        leftPts[i] = [cx - hw, spineY[i]];
+        rightPts[i] = [cx + hw, spineY[i]];
+      }
+      const rgb = st.hi ? steamHi : steamRgb;
+      const a = steamAlpha * st.alphaMult;
+      const g = steamCtx.createLinearGradient(0, yBottom, 0, yTop);
+      g.addColorStop(0, "rgba(" + rgb + ",0)");
+      g.addColorStop(0.18, "rgba(" + rgb + "," + (a * 0.85).toFixed(4) + ")");
+      g.addColorStop(0.50, "rgba(" + rgb + "," + a.toFixed(4) + ")");
+      g.addColorStop(0.80, "rgba(" + rgb + "," + (a * 0.4).toFixed(4) + ")");
+      g.addColorStop(1, "rgba(" + rgb + ",0)");
+      steamCtx.beginPath();
+      steamCtx.moveTo(leftPts[0][0], leftPts[0][1]);
+      for (let i = 1; i < steps; i++) {
+        steamCtx.quadraticCurveTo(leftPts[i][0], leftPts[i][1], (leftPts[i][0] + leftPts[i + 1][0]) * 0.5, (leftPts[i][1] + leftPts[i + 1][1]) * 0.5);
+      }
+      steamCtx.lineTo(leftPts[steps][0], leftPts[steps][1]);
+      steamCtx.lineTo(rightPts[steps][0], rightPts[steps][1]);
+      for (let i = steps - 1; i > 0; i--) {
+        steamCtx.quadraticCurveTo(rightPts[i][0], rightPts[i][1], (rightPts[i][0] + rightPts[i - 1][0]) * 0.5, (rightPts[i][1] + rightPts[i - 1][1]) * 0.5);
+      }
+      steamCtx.closePath();
+      steamCtx.fillStyle = g;
+      steamCtx.fill();
+    }
+  }
+  function refreshSteamStyle() {
+    if (!steamCanvas) return;
+    const cs = getComputedStyle(rootEl);
+    const rgb = cs.getPropertyValue("--steam-rgb").trim();
+    const hi  = cs.getPropertyValue("--steam-hi").trim();
+    const a   = parseFloat(cs.getPropertyValue("--steam-alpha"));
+    if (rgb) steamRgb = rgb;
+    if (hi)  steamHi  = hi;
+    if (Number.isFinite(a)) steamAlpha = a;
+    drawSteamFrame();
+  }
+  function resizeSteam() {
+    if (!steamCanvas || !steamCtx) return;
+    const sc = 0.75;
+    steamW = window.innerWidth; steamH = window.innerHeight;
+    steamCanvas.width = Math.max(1, Math.round(steamW * sc));
+    steamCanvas.height = Math.max(1, Math.round(steamH * sc));
+    steamCtx.setTransform(sc, 0, 0, sc, 0, 0);
+    drawSteamFrame();
+  }
+  function tickSteam(now) {
+    steamRaf = 0;
+    if (document.hidden || (steamMotionMQ && steamMotionMQ.matches)) return;
+    if (!steamLast) steamLast = now;
+    const dt = Math.min(0.06, (now - steamLast) / 1000);
+    steamLast = now;
+    steamTime += dt;
+    if (steamTime >= plumeFlow.nextGust) {
+      plumeFlow.gustTarget = (Math.random() - 0.5) * 1.1;
+      plumeFlow.nextGust = steamTime + 3.2 + Math.random() * 4.5;
+    }
+    plumeFlow.gust += (plumeFlow.gustTarget - plumeFlow.gust) * Math.min(1, dt * 0.35);
+    drawSteamFrame();
+    steamRaf = requestAnimationFrame(tickSteam);
+  }
+  function startSteamLoop() {
+    if (!steamCanvas || !steamCtx) return;
+    if (steamRaf) { cancelAnimationFrame(steamRaf); steamRaf = 0; }
+    steamLast = 0;
+    if (steamMotionMQ && steamMotionMQ.matches) { drawSteamFrame(); return; }
+    if (!document.hidden) steamRaf = requestAnimationFrame(tickSteam);
+  }
+  if (steamCanvas && steamCtx) {
+    resizeSteam();
+    refreshSteamStyle();
+    window.addEventListener("resize", resizeSteam);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) startSteamLoop(); });
+    if (steamMotionMQ) {
+      const onM = function () { startSteamLoop(); };
+      if (steamMotionMQ.addEventListener) steamMotionMQ.addEventListener("change", onM);
+      else if (steamMotionMQ.addListener) steamMotionMQ.addListener(onM);
+    }
+    startSteamLoop();
   }
 
   applyThemeUI(rootEl.getAttribute("data-theme") || "light");
-  presetSelect.value = rootEl.getAttribute("data-preset") || "cafe";
+  applyPresetUI(rootEl.getAttribute("data-preset") || "cafe");
 
   themeToggle.addEventListener("click", function () {
     const next = rootEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
     setTheme(next, true);
   });
 
-  presetSelect.addEventListener("change", function () {
-    const v = PRESETS.indexOf(presetSelect.value) !== -1 ? presetSelect.value : "cafe";
-    setPreset(v, true);
-  });
+  if (presetOptions) {
+    presetOptions.addEventListener("click", function (e) {
+      const chip = e.target.closest("[data-preset]");
+      if (!chip) return;
+      const v = PRESETS.indexOf(chip.dataset.preset) !== -1 ? chip.dataset.preset : "cafe";
+      setPreset(v, true);
+    });
+  }
 
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -2265,15 +3241,15 @@
     }
   }
 
-  const settingsWrap   = document.getElementById("settingsWrap");
-  const settingsBtn    = document.getElementById("settingsBtn");
-  const settingsPanel  = document.getElementById("settingsPanel");
-  const ambientOptions = document.getElementById("ambientOptions");
-  const ambientVol     = document.getElementById("ambientVol");
-  const ambientVolVal  = document.getElementById("ambientVolVal");
-  const ambientVolWrap = document.getElementById("ambientVolWrap");
-  const ambientMuteBtn = document.getElementById("ambientMuteBtn");
-  const ambientDesc    = document.getElementById("ambientDesc");
+  const settingsOverlay = document.getElementById("settingsOverlay");
+  const settingsBtn     = document.getElementById("settingsBtn");
+  const settingsPanel   = document.getElementById("settingsPanel");
+  const ambientOptions  = document.getElementById("ambientOptions");
+  const ambientVol      = document.getElementById("ambientVol");
+  const ambientVolVal   = document.getElementById("ambientVolVal");
+  const ambientVolWrap  = document.getElementById("ambientVolWrap");
+  const ambientMuteBtn  = document.getElementById("ambientMuteBtn");
+  const ambientDesc     = document.getElementById("ambientDesc");
 
   // Restore saved ambient volume preference (default 35% for calm focus)
   try {
@@ -2285,7 +3261,8 @@
 
   function updateAmbientUI() {
     const playing = Ambient.current !== "none" && !Ambient.muted && Ambient.volume > 0;
-    settingsBtn.classList.toggle("has-sound", playing);
+    if (settingsBtn) settingsBtn.classList.toggle("has-sound", playing);
+    if (quickSoundToggle) quickSoundToggle.setAttribute("aria-checked", playing ? "true" : "false");
     const chips = ambientOptions.querySelectorAll(".sound-chip");
     chips.forEach(function (c) {
       c.classList.toggle("active", c.dataset.sound === Ambient.current);
@@ -2311,6 +3288,17 @@
     }
   }
 
+  function toggleQuickSound() {
+    ac();
+    if (Ambient.current === "none") {
+      startAmbient(Ambient.lastSound || "cafe");
+    } else {
+      Ambient.muted = !Ambient.muted;
+      applyAmbientGain(true);
+    }
+    updateAmbientUI();
+  }
+
   ambientOptions.addEventListener("click", function (e) {
     const chip = e.target.closest(".sound-chip");
     if (!chip) return;
@@ -2319,18 +3307,8 @@
     updateAmbientUI();
   });
 
-  if (ambientMuteBtn) {
-    ambientMuteBtn.addEventListener("click", function () {
-      ac();
-      if (Ambient.current === "none") {
-        startAmbient(Ambient.lastSound || "cafe");
-      } else {
-        Ambient.muted = !Ambient.muted;
-        applyAmbientGain(true);
-      }
-      updateAmbientUI();
-    });
-  }
+  if (ambientMuteBtn) ambientMuteBtn.addEventListener("click", toggleQuickSound);
+  if (quickSoundToggle) quickSoundToggle.addEventListener("click", toggleQuickSound);
 
   ambientVol.addEventListener("input", function () {
     setAmbientVolume(parseInt(ambientVol.value, 10) / 100, true);
@@ -2396,7 +3374,8 @@
   const exams = new Map();     // exams, by id
   const templates = new Map(); // quick-start templates, by id
   const settings = { dailyGoalMin: 0, backfillV2: false, notifyEnabled: false, remindLeadMin: 5,
-                     showExamStrip: true, askNotes: true, showQuickStart: true, templatesSeeded: false };
+                     showExamStrip: true, askNotes: true, showQuickStart: true, templatesSeeded: false,
+                     bgPreset: "cafe", customBg: "" };
   const STREAK_MIN = 25;       // minutes needed for a day to count toward the streak
   const SUBJ_COLORS = 8;
 
@@ -2928,6 +3907,7 @@
       renderCalendar();
       renderDayHead();
       refreshEmpty();
+      if (typeof updateFocusStage === "function") updateFocusStage();
       lastFavKey = "";
       updateFavicon();
       if (list.length > 1) toast("🗑 Deleted " + list.length + " events.", "good");
@@ -2935,31 +3915,29 @@
   }
 
   function celebrateCompletion(ev) {
-    if (ev.el && ev.el.card) {
-      const card = ev.el.card;
-      clearTimeout(ev._celebrateTimer);
-      card.querySelectorAll(".complete-ring,.complete-mark").forEach(function (n) { n.remove(); });
-      card.classList.remove("just-completed");
-      void card.offsetWidth;
-      card.classList.add("just-completed");
-
+    function pulseEl(host) {
+      if (!host) return;
+      host.querySelectorAll(".complete-ring,.complete-mark").forEach(function (n) { n.remove(); });
+      host.classList.remove("just-completed");
+      void host.offsetWidth;
+      host.classList.add("just-completed");
       const ring = document.createElement("span");
       ring.className = "complete-ring";
       ring.setAttribute("aria-hidden", "true");
-      card.appendChild(ring);
-
+      host.appendChild(ring);
       const mark = document.createElement("span");
       mark.className = "complete-mark";
       mark.setAttribute("aria-hidden", "true");
       mark.textContent = "✓";
-      card.appendChild(mark);
-
-      ev._celebrateTimer = setTimeout(function () {
-        card.classList.remove("just-completed");
+      host.appendChild(mark);
+      setTimeout(function () {
+        host.classList.remove("just-completed");
         ring.remove();
         mark.remove();
       }, 1550);
     }
+    if (ev.el && ev.el.card) pulseEl(ev.el.card);
+    if (typeof getStageEvent === "function" && getStageEvent() === ev) pulseEl(document.getElementById("focusStage"));
     if (focusEvent === ev && focusOverlay.classList.contains("open")) {
       focusOverlay.classList.remove("just-completed");
       void focusOverlay.offsetWidth;
@@ -3041,8 +4019,6 @@
   const calTitle   = document.getElementById("calTitle");
   const dayTitle   = document.getElementById("dayTitle");
   const dayMeta    = document.getElementById("dayMeta");
-  const dayToggle  = document.getElementById("dayToggle");
-  const dayChev    = document.getElementById("dayChev");
 
   function renderCalendar() {
     calTitle.textContent = viewMonth.toLocaleDateString([], { month: "long", year: "numeric" });
@@ -3127,23 +4103,25 @@
 
   function renderDayHead() {
     const d = parseKey(selectedDate);
-    const label = d.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric", year: "numeric" });
-    dayTitle.textContent = (selectedDate === todayKey() ? "Today · " : "") + label;
+    if (selectedDate === todayKey()) {
+      dayTitle.textContent = "Today's Schedule";
+    } else {
+      dayTitle.textContent = d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" });
+    }
 
     const list = recordsOn(selectedDate);
     const studiedMin = Math.floor((studiedByDay()[selectedDate] || 0) / 60);
     const parts = [];
     if (list.length) {
-      let mins = 0, done = 0;
-      list.forEach(function (r) { mins += r.durationMin; if (r.status === "completed") done++; });
-      parts.push(list.length + " event" + (list.length > 1 ? "s" : ""),
-                 fmtMinutes(mins) + " planned", done + " completed");
+      let mins = 0;
+      list.forEach(function (r) { mins += r.durationMin; });
+      parts.push(list.length + " event" + (list.length > 1 ? "s" : ""), fmtMinutes(mins));
     }
     if (studiedMin > 0 || (settings.dailyGoalMin && selectedDate === todayKey())) {
-      parts.push(fmtMinutes(studiedMin) + " studied" +
-                 (settings.dailyGoalMin ? " of " + fmtMinutes(settings.dailyGoalMin) + " goal" : ""));
+      parts.push(fmtMinutes(studiedMin) + " studied");
     }
     dayMeta.textContent = parts.join(" · ");
+    if (typeof renderMiniProgress === "function") renderMiniProgress();
   }
 
   // Show one day's events on the desk. Timers of other days keep
@@ -3165,30 +4143,13 @@
     renderDayHead();
     refreshEmpty();
     renderQuickBar();             // chip tooltips say "start now" only for today
-  }
-
-  const calSelectedInfo = document.getElementById("calSelectedInfo");
-  const calCreateBtn    = document.getElementById("calCreateBtn");
-
-  function renderCalSelectedInfo() {
-    if (!calSelectedInfo) return;
-    const d = parseKey(selectedDate);
-    const label = (selectedDate === todayKey() ? "Today · " : "") +
-      d.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-    const list = recordsOn(selectedDate);
-    calSelectedInfo.textContent = "";
-    const strong = document.createElement("strong");
-    strong.textContent = label;
-    calSelectedInfo.appendChild(strong);
-    calSelectedInfo.appendChild(document.createTextNode(
-      " · " + (list.length ? list.length + " event" + (list.length > 1 ? "s" : "") : "No events")));
+    if (typeof updateFocusStage === "function") updateFocusStage();
   }
 
   calGrid.addEventListener("click", function (e) {
     const cell = e.target.closest(".cal-day");
     if (!cell) return;
     showDay(cell.dataset.date);
-    renderCalSelectedInfo();
   });
 
   document.getElementById("calPrev").addEventListener("click", function () {
@@ -3201,52 +4162,9 @@
   });
   document.getElementById("calToday").addEventListener("click", function () {
     showDay(todayKey());
-    renderCalSelectedInfo();
   });
 
-  // The calendar opens/closes as a pop-up modal from the interactive day header pill.
-  function setCalendarOpen(open) {
-    calEl.classList.toggle("open", open);
-    dayToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    dayToggle.title = open ? "Hide calendar" : "Show calendar";
-    if (dayChev) dayChev.textContent = open ? "▴" : "▾";
-    if (open) {
-      setSettingsOpen(false);
-      closeCardMenus(null);
-      renderCalendar();
-      renderCalSelectedInfo();
-    }
-  }
-  dayToggle.addEventListener("click", function () {
-    setCalendarOpen(!calEl.classList.contains("open"));
-  });
-  document.getElementById("calClose").addEventListener("click", function () {
-    setCalendarOpen(false);
-    dayToggle.focus();
-  });
-  calEl.addEventListener("mousedown", function (e) {
-    if (e.target === calEl) {
-      setCalendarOpen(false);
-      dayToggle.focus();
-    }
-  });
-  calCreateBtn.addEventListener("click", function () {
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setCalendarOpen(false);
-    setTimeout(function () { openModal(null); }, reduce ? 0 : 170);
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "Escape") return;
-    if (calEl.classList.contains("open")) {
-      e.stopImmediatePropagation();
-      setCalendarOpen(false);
-      dayToggle.focus();
-      return;
-    }
-    // Panels only when no dialog is open
-    if (document.querySelector(".overlay.open") || focusOverlay.classList.contains("open")) return;
-    if (statsEl.classList.contains("open")) setStatsOpen(false);
-  });
+  function setCalendarOpen() { /* Calendar is always visible in the right bento column */ }
 
   /* ---------- Backup: export / import JSON ---------- */
   document.getElementById("calExport").addEventListener("click", function () {
@@ -3553,6 +4471,49 @@
     });
   }
 
+  const statsOverlay     = document.getElementById("statsOverlay");
+  const miniBarsEl       = document.getElementById("miniBars");
+  const miniProgressMeta = document.getElementById("miniProgressMeta");
+
+  function renderMiniProgress() {
+    if (!miniBarsEl) return;
+    const byDay = studiedByDay();
+    const tKey = todayKey();
+    const todaySec = byDay[tKey] || 0;
+    const st = streaks(byDay);
+    if (miniProgressMeta) {
+      miniProgressMeta.textContent = fmtDur(todaySec) + " today" +
+        (st.current ? " · 🔥 " + st.current + "d streak" : "");
+    }
+    const days = [];
+    let maxSec = 30 * 60; // clean baseline scale (30 min minimum)
+    const now = new Date();
+    for (let i = 6; i >= 0; i--) {
+      const d = addDays(now, -i);
+      const k = dateKey(d);
+      const sec = byDay[k] || 0;
+      if (sec > maxSec) maxSec = sec;
+      days.push({
+        date: d, key: k, sec: sec,
+        short: d.toLocaleDateString([], { weekday: "narrow" })
+      });
+    }
+    miniBarsEl.textContent = "";
+    days.forEach(function (item) {
+      const col = el("div", "mini-bar-col" + (item.key === tKey ? " today" : ""));
+      const track = el("div", "mini-bar-track");
+      const fill = el("div", "mini-bar-fill");
+      const pct = item.sec > 0 ? Math.max(10, Math.round((item.sec / maxSec) * 100)) : 0;
+      fill.style.height = pct + "%";
+      track.appendChild(fill);
+      col.appendChild(track);
+      col.appendChild(el("span", "mini-bar-lbl", item.short));
+      col.dataset.tip = "<strong>" + escapeHtml(item.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) +
+                        "</strong><br>" + (item.sec >= 60 ? fmtDur(item.sec) + " focused" : "No focus time");
+      miniBarsEl.appendChild(col);
+    });
+  }
+
   function renderStats() {
     const byDay = studiedByDay();
     renderTiles(byDay);
@@ -3561,36 +4522,53 @@
     renderSubjectBars();
     renderHeatmap(byDay);
     renderSubjectManager();
+    renderMiniProgress();
     if (document.activeElement !== goalHours) {
       goalHours.value = settings.dailyGoalMin ? +(settings.dailyGoalMin / 60).toFixed(2) : 0;
     }
     lastStatsRender = performance.now();
   }
   function renderStatsIfOpen() {
-    if (statsEl.classList.contains("open")) renderStats();
+    renderMiniProgress();
+    if (statsOverlay && statsOverlay.classList.contains("open")) renderStats();
     renderDayHead();
   }
-  // Live refresh while a timer runs (cheap: a few hundred elements)
+  // Live refresh while a timer runs
   function tickStats(now) {
-    if (statsEl.classList.contains("open") && now - lastStatsRender > 5000 &&
-        !statsEl.contains(document.activeElement)) renderStats();
+    if (now - lastStatsRender > 5000 && !statsEl.contains(document.activeElement)) {
+      if (statsOverlay && statsOverlay.classList.contains("open")) renderStats();
+      else { renderMiniProgress(); lastStatsRender = now; }
+    }
   }
 
   function setStatsOpen(open) {
+    if (statsOverlay) statsOverlay.classList.toggle("open", open);
     statsEl.classList.toggle("open", open);
     statsBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) renderStats();
-    else hideTip();
+    if (open) {
+      setSettingsOpen(false);
+      closeCardMenus(null);
+      renderStats();
+    } else hideTip();
   }
   statsBtn.addEventListener("click", function () {
-    const next = !statsEl.classList.contains("open");
-    setStatsOpen(next);
-    setSettingsOpen(false);
-    if (next) statsEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setStatsOpen(!(statsOverlay && statsOverlay.classList.contains("open")));
   });
   document.getElementById("statsClose").addEventListener("click", function () {
     setStatsOpen(false);
-    settingsBtn.focus();
+    statsBtn.focus();
+  });
+  if (statsOverlay) {
+    statsOverlay.addEventListener("mousedown", function (e) {
+      if (e.target === statsOverlay) setStatsOpen(false);
+    });
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && statsOverlay && statsOverlay.classList.contains("open")) {
+      e.stopImmediatePropagation();
+      setStatsOpen(false);
+      statsBtn.focus();
+    }
   });
 
   document.getElementById("rangeSeg").addEventListener("click", function (e) {
@@ -3633,7 +4611,7 @@
     });
   }
   function hideTip() { vizTip.classList.remove("show"); }
-  statsEl.addEventListener("mousemove", function (e) {
+  function showTipMove(e) {
     const t = e.target.closest("[data-tip]");
     if (!t) { hideTip(); return; }
     vizTip.innerHTML = t.dataset.tip;            // built only from escaped text above
@@ -3644,8 +4622,13 @@
     if (y + h > window.innerHeight - 8) y = e.clientY - h - pad;
     vizTip.style.left = x + "px";
     vizTip.style.top = y + "px";
-  });
+  }
+  statsEl.addEventListener("mousemove", showTipMove);
   statsEl.addEventListener("mouseleave", hideTip);
+  if (miniBarsEl) {
+    miniBarsEl.addEventListener("mousemove", showTipMove);
+    miniBarsEl.addEventListener("mouseleave", hideTip);
+  }
 
   /* =========================================================
      NOTIFICATIONS & REMINDERS
@@ -3758,35 +4741,38 @@
     }
   });
 
-  // Keep a dropdown panel inside the window (header wraps on narrow screens)
-  function fitPopover(panel) {
-    panel.style.left = ""; panel.style.right = "";
-    const r = panel.getBoundingClientRect();
-    if (r.left < 8) { panel.style.right = "auto"; panel.style.left = "0"; }
-    else if (r.right > window.innerWidth - 8) { panel.style.left = "auto"; panel.style.right = "0"; }
-  }
-
   function setSettingsOpen(open) {
-    settingsWrap.classList.toggle("open", open);
+    if (!settingsOverlay) return;
+    settingsOverlay.classList.toggle("open", open);
     settingsBtn.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
       closeCardMenus(null);
       renderNotifUI();
       updateAmbientUI();
-      fitPopover(settingsPanel);
+      applyBackgroundUI();
     }
   }
   settingsBtn.addEventListener("click", function (e) {
     e.stopPropagation();
-    setSettingsOpen(!settingsWrap.classList.contains("open"));
+    setSettingsOpen(!(settingsOverlay && settingsOverlay.classList.contains("open")));
   });
-  document.addEventListener("click", function (e) {
-    if (settingsWrap.classList.contains("open") && !settingsWrap.contains(e.target)) {
+  const settingsCloseBtn = document.getElementById("settingsClose");
+  if (settingsCloseBtn) {
+    settingsCloseBtn.addEventListener("click", function () {
       setSettingsOpen(false);
-    }
-  });
+      settingsBtn.focus();
+    });
+  }
+  if (settingsOverlay) {
+    settingsOverlay.addEventListener("mousedown", function (e) {
+      if (e.target === settingsOverlay) {
+        setSettingsOpen(false);
+        settingsBtn.focus();
+      }
+    });
+  }
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && settingsWrap.classList.contains("open")) {
+    if (e.key === "Escape" && settingsOverlay && settingsOverlay.classList.contains("open")) {
       e.stopImmediatePropagation();
       setSettingsOpen(false);
       settingsBtn.focus();
@@ -4091,10 +5077,7 @@
   });
   document.getElementById("addExamBtn").addEventListener("click", function () { openExamModal(null, null); });
   document.getElementById("calAddExam").addEventListener("click", function () {
-    const targetDate = selectedDate >= todayKey() ? selectedDate : null;
-    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setCalendarOpen(false);
-    setTimeout(function () { openExamModal(null, targetDate); }, reduce ? 0 : 170);
+    openExamModal(null, selectedDate >= todayKey() ? selectedDate : null);
   });
 
   examForm.addEventListener("submit", function (e) {
@@ -4437,9 +5420,9 @@
     if (subj) lastSubjectId = subj.id;
     showDay(rec.date);
     const ev = ensureEvent(rec);
+    selectStageEvent(ev);
     if (rec.date === todayKey()) {
       toggleEvent(ev);
-      ev.el.card.scrollIntoView({ behavior: "smooth", block: "nearest" });
       toast("▶ Started “" + t.name + "” — " + fmtMinutes(t.durationMin) + ". Enjoy the focus. ☕", "good");
     } else {
       toast("✅ Added “" + t.name + "” to " +
@@ -4448,12 +5431,23 @@
     renderStatsIfOpen();
   }
 
+  const quickBento   = document.getElementById("quickBento");
+  const quickGearBtn = document.getElementById("quickGearBtn");
+  if (quickGearBtn) quickGearBtn.addEventListener("click", openTplManager);
+
   function renderQuickBar() {
     const list = sortedTemplates();
+    if (quickBento) quickBento.hidden = !settings.showQuickStart;
     quickBar.hidden = !settings.showQuickStart;
     quickBar.textContent = "";
     if (!settings.showQuickStart) return;
-    quickBar.appendChild(el("span", "quick-label", "Quick start"));
+    if (!list.length) {
+      const add = el("button", "tpl-chip", "＋ Add a template");
+      add.type = "button";
+      add.addEventListener("click", openTplManager);
+      quickBar.appendChild(add);
+      return;
+    }
     list.forEach(function (t) {
       const b = el("button", "tpl-chip");
       b.type = "button";
@@ -4469,12 +5463,6 @@
       b.addEventListener("click", function () { startFromTemplate(t); });
       quickBar.appendChild(b);
     });
-    const gear = el("button", "tpl-chip gear", list.length ? "⚙" : "＋ Add a template");
-    gear.type = "button";
-    gear.title = "Manage templates";
-    gear.setAttribute("aria-label", "Manage templates");
-    gear.addEventListener("click", openTplManager);
-    quickBar.appendChild(gear);
   }
 
   /* ---------- Manager dialog ---------- */
@@ -4550,7 +5538,7 @@
       tools.classList.remove("open");
       const gear = tools.querySelector(".card-gear");
       if (gear) gear.setAttribute("aria-expanded", "false");
-      const c = tools.closest(".card");
+      const c = tools.closest(".card, .focus-stage");
       if (c) c.classList.remove("menu-open");
     });
   }
@@ -4574,7 +5562,9 @@
     card.innerHTML =
       '<div class="card-head">' +
         '<h3 class="card-title"></h3>' +
+        '<div class="time" data-ref="time">00:00</div>' +
         '<div class="card-tools">' +
+          '<button type="button" class="icon-btn row-play" data-act="toggle" title="Start / Pause" aria-label="Start or pause timer">▶</button>' +
           '<button type="button" class="icon-btn card-gear" data-act="menu" aria-haspopup="menu" aria-expanded="false" title="Event actions" aria-label="Event actions"><span class="gear-glyph" aria-hidden="true">⚙</span></button>' +
           '<button type="button" class="icon-btn card-dismiss" data-act="remove" title="Delete event" aria-label="Delete event">×</button>' +
           '<div class="card-menu" role="menu">' +
@@ -4586,7 +5576,6 @@
         '</div>' +
       '</div>' +
       '<div class="card-when" data-ref="when"></div>' +
-      '<div class="time" data-ref="time">00:00</div>' +
       '<div class="sublabel" data-ref="sub"></div>' +
       '<div class="bar"><div class="bar-fill" data-ref="bar"></div></div>' +
       '<div class="meta" data-ref="meta"></div>' +
@@ -4606,13 +5595,17 @@
       bar:    card.querySelector('[data-ref="bar"]'),
       meta:   card.querySelector('[data-ref="meta"]'),
       when:   card.querySelector('[data-ref="when"]'),
-      toggle: card.querySelector('[data-act="toggle"]')
+      toggle: card.querySelector('.controls [data-act="toggle"]'),
+      rowPlay: card.querySelector('.row-play')
     };
     renderWhen(ev);
 
     card.addEventListener("click", function (e) {
       const btn = e.target.closest("button[data-act]");
-      if (!btn) return;
+      if (!btn) {
+        selectStageEvent(ev);
+        return;
+      }
       const act = btn.dataset.act;
       if (act === "menu") {
         e.stopPropagation();
@@ -4625,8 +5618,8 @@
         return;
       }
       if (btn.closest(".card-menu")) closeCardMenus(null);
-      if (act === "toggle") toggleEvent(ev);
-      else if (act === "reset") resetEvent(ev);
+      if (act === "toggle") { selectStageEvent(ev); toggleEvent(ev); }
+      else if (act === "reset") { selectStageEvent(ev); resetEvent(ev); }
       else if (act === "remove") removeEvent(ev);
       else if (act === "focus") openFocus(ev);
       else if (act === "edit") openModal(ev);
@@ -4659,6 +5652,7 @@
     if ((ev.state === "running" || ev.state === "break") && !ev.session) startSession(ev);
     persistTimer(ev);
     updateCard(ev);
+    updateFocusStage();
     updateFocus();
   }
 
@@ -4675,6 +5669,7 @@
     ev.overtimeElapsed = 0;
     persistTimer(ev);
     updateCard(ev);
+    updateFocusStage();
     updateFocus();
   }
 
@@ -4799,6 +5794,226 @@
       : ev.state === "paused" ? "Resume"
       : ev.state === "overtime" ? "Restart"
       : "Start";
+    if (el.rowPlay) {
+      el.rowPlay.textContent = (ev.state === "running" || ev.state === "break") ? "⏸" : "▶";
+      el.rowPlay.title = el.toggle.textContent;
+    }
+  }
+
+  /* =========================================================
+     HERO FOCUS STAGE (Left Bento Panel with Dual Circular Rings)
+     ========================================================= */
+  const focusStageEl   = document.getElementById("focusStage");
+  const stageMainRing  = document.getElementById("stageMainRing");
+  const stageSecRing   = document.getElementById("stageSecRing");
+  const stageSecPct    = document.getElementById("stageSecPct");
+  const stageTimeEl    = document.getElementById("stageTime");
+  const stagePhaseEl   = document.getElementById("stagePhase");
+  const stageLiveText  = document.getElementById("stageLiveText");
+  const stageTitleEl   = document.getElementById("stageTitle");
+  const stageWhenEl    = document.getElementById("stageWhen");
+  const stageStatFocus = document.getElementById("stageStatFocus");
+  const stageStatBreak = document.getElementById("stageStatBreak");
+  const stageStatMeta  = document.getElementById("stageStatMeta");
+  const stageEmptyCue  = document.getElementById("stageEmptyCue");
+  const stageToggleBtn = document.getElementById("stageToggle");
+  const stageResetBtn  = document.getElementById("stageReset");
+  const stageExpandBtn = document.getElementById("stageExpand");
+  const stageToolsEl   = document.getElementById("stageTools");
+  const stageMenuBtn   = document.getElementById("stageMenuBtn");
+  const stageMenuEl    = document.getElementById("stageMenu");
+  const MAIN_CIRC = 2 * Math.PI * 94;
+  const SEC_CIRC  = 2 * Math.PI * 39;
+  let stageEventId = null;
+
+  function getStageEvent() {
+    if (stageEventId) {
+      for (let i = 0; i < events.length; i++) {
+        if (events[i].id === stageEventId &&
+            (events[i].rec.date === selectedDate || events[i].state === "running" || events[i].state === "break" || events[i].state === "overtime")) {
+          return events[i];
+        }
+      }
+    }
+    // Prefer any running/break/overtime event on the selected day (or anywhere)
+    for (let i = 0; i < events.length; i++) {
+      if (events[i].rec.date === selectedDate && events[i].state !== "idle") return events[i];
+    }
+    for (let i = 0; i < events.length; i++) {
+      if (events[i].state === "running" || events[i].state === "break" || events[i].state === "overtime") return events[i];
+    }
+    // Otherwise pick the first scheduled event on selectedDate
+    const list = recordsOn(selectedDate);
+    if (list.length) return ensureEvent(list[0]);
+    return null;
+  }
+
+  function selectStageEvent(ev) {
+    stageEventId = ev ? ev.id : null;
+    updateFocusStage();
+  }
+
+  function updateFocusStage() {
+    if (!focusStageEl) return;
+    const ev = getStageEvent();
+    events.forEach(function (item) {
+      if (item.el && item.el.card) item.el.card.classList.toggle("selected-stage", !!(ev && item.id === ev.id));
+    });
+
+    if (!ev) {
+      focusStageEl.classList.remove("running", "on-break", "done");
+      stageTimeEl.textContent = "45:00";
+      stagePhaseEl.textContent = "Ready";
+      stageLiveText.textContent = "Ready when you are";
+      stageTitleEl.textContent = "The café is quiet";
+      stageWhenEl.textContent = "";
+      stageMainRing.style.strokeDashoffset = String(MAIN_CIRC);
+      stageMainRing.style.opacity = "0";
+      stageSecRing.style.strokeDashoffset  = String(SEC_CIRC);
+      stageSecRing.style.opacity = "0";
+      stageSecPct.textContent = "0%";
+      stageStatFocus.textContent = "45m";
+      stageStatBreak.textContent = "5m";
+      stageStatMeta.textContent  = "No session";
+      stageToggleBtn.textContent = "Start";
+      stageResetBtn.disabled = true;
+      stageExpandBtn.disabled = true;
+      if (stageToolsEl) stageToolsEl.style.visibility = "hidden";
+      if (stageEmptyCue) stageEmptyCue.hidden = false;
+      return;
+    }
+
+    if (stageToolsEl) stageToolsEl.style.visibility = "";
+    if (stageEmptyCue) stageEmptyCue.hidden = true;
+    stageResetBtn.disabled = false;
+    stageExpandBtn.disabled = false;
+
+    const onBreak = ev.state === "break" || (ev.state === "paused" && ev.resumeTo === "break");
+    const pct = ev.total > 0 ? Math.min(1, Math.max(0, (ev.total - ev.remaining) / ev.total)) : 0;
+    const breakPct = ev.breakLen > 0 ? Math.min(1, Math.max(0, (ev.breakLen - ev.breakRemaining) / ev.breakLen)) : 0;
+
+    focusStageEl.classList.toggle("running", ev.state === "running");
+    focusStageEl.classList.toggle("on-break", onBreak);
+    focusStageEl.classList.toggle("done", ev.state === "overtime");
+
+    if (onBreak) {
+      stageTimeEl.textContent = fmt(ev.breakRemaining);
+      stagePhaseEl.textContent = ev.state === "paused" ? "Break · Paused" : "Break";
+      stageLiveText.textContent = "Break — stretch & breathe";
+      stageMainRing.style.strokeDashoffset = String(MAIN_CIRC * (1 - breakPct));
+      stageMainRing.style.opacity = breakPct > 0.001 ? "1" : "0";
+    } else if (ev.state === "overtime") {
+      stageTimeEl.textContent = "+" + fmt(ev.overtimeElapsed);
+      stagePhaseEl.textContent = "Overtime";
+      stageLiveText.textContent = "Session complete · wrap up gently";
+      stageMainRing.style.strokeDashoffset = "0";
+      stageMainRing.style.opacity = "1";
+    } else {
+      stageTimeEl.textContent = fmt(ev.remaining);
+      stagePhaseEl.textContent = ev.state === "paused" ? "Paused" : ev.state === "running" ? "Focus" : "Ready";
+      stageLiveText.textContent = ev.state === "running" ? "Studying…" : ev.state === "paused" ? "Paused" : "Ready when you are";
+      stageMainRing.style.strokeDashoffset = String(MAIN_CIRC * (1 - pct));
+      stageMainRing.style.opacity = pct > 0.001 ? "1" : "0";
+    }
+
+    stageSecRing.style.strokeDashoffset = String(SEC_CIRC * (1 - pct));
+    stageSecRing.style.opacity = pct > 0.001 ? "1" : "0";
+    stageSecPct.textContent = Math.round(pct * 100) + "%";
+    stageTitleEl.textContent = ev.name;
+
+    // Render subject + time + repeat + completed chips on Focus Stage
+    stageWhenEl.textContent = "";
+    const r = ev.rec;
+    const subj = subjectOf(r.subjectId);
+    if (subj) {
+      const chip = document.createElement("span");
+      chip.className = "subj-chip";
+      const dot = document.createElement("span");
+      dot.className = "subj-dot";
+      dot.style.setProperty("--c", subjColor(subj));
+      chip.appendChild(dot);
+      chip.appendChild(document.createTextNode(subj.name));
+      stageWhenEl.appendChild(chip);
+    }
+    const whenSpan = document.createElement("span");
+    whenSpan.textContent = r.time ? "🕘 " + r.time : "🕘 Any time";
+    stageWhenEl.appendChild(whenSpan);
+    if (r.seriesId) {
+      const s = document.createElement("span");
+      s.className = "series-tag";
+      s.textContent = "🔁 " + (r.seriesLabel || "Repeats");
+      stageWhenEl.appendChild(s);
+    }
+    if (r.status === "completed") {
+      const b = document.createElement("span");
+      b.className = "badge";
+      b.textContent = "✓ Completed";
+      stageWhenEl.appendChild(b);
+    }
+
+    const remMin = Math.ceil(ev.remaining / 60);
+    stageStatFocus.textContent = ev.state === "overtime" ? fmtMinutes(r.durationMin) : remMin + "m / " + fmtMinutes(r.durationMin);
+    if (ev.breakEnabled) {
+      stageStatBreak.textContent = onBreak ? fmt(ev.breakRemaining) + " left"
+        : ev.state === "idle" ? r.lenMin + "m every " + r.everyMin + "m"
+        : "in " + Math.ceil(Math.max(0, ev.untilBreak) / 60) + "m (" + r.lenMin + "m)";
+    } else {
+      stageStatBreak.textContent = "No breaks";
+    }
+    stageStatMeta.textContent = ev.state === "overtime" ? "+" + fmt(ev.overtimeElapsed) + " extra"
+      : Math.floor((ev.total - ev.remaining) / 60) + "m elapsed";
+
+    stageToggleBtn.textContent =
+      (ev.state === "running" || ev.state === "break") ? "Pause"
+      : ev.state === "paused" ? "Resume"
+      : ev.state === "overtime" ? "Restart"
+      : "Start";
+  }
+
+  if (stageToggleBtn) {
+    stageToggleBtn.addEventListener("click", function () {
+      const ev = getStageEvent();
+      if (!ev) { openModal(null); return; }
+      toggleEvent(ev);
+    });
+  }
+  if (stageResetBtn) {
+    stageResetBtn.addEventListener("click", function () {
+      const ev = getStageEvent();
+      if (ev) resetEvent(ev);
+    });
+  }
+  if (stageExpandBtn) {
+    stageExpandBtn.addEventListener("click", function () {
+      const ev = getStageEvent();
+      if (ev) openFocus(ev);
+    });
+  }
+  if (stageMenuBtn && stageToolsEl) {
+    stageMenuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const opening = !stageToolsEl.classList.contains("open");
+      closeCardMenus(stageToolsEl);
+      if (opening) setSettingsOpen(false);
+      stageToolsEl.classList.toggle("open", opening);
+      focusStageEl.classList.toggle("menu-open", opening);
+      stageMenuBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+    });
+  }
+  if (stageMenuEl) {
+    stageMenuEl.addEventListener("click", function (e) {
+      const btn = e.target.closest("button[data-stage-act]");
+      if (!btn) return;
+      closeCardMenus(null);
+      const ev = getStageEvent();
+      if (!ev) return;
+      const act = btn.dataset.stageAct;
+      if (act === "tpl") saveEventAsTemplate(ev.rec);
+      else if (act === "note") noteForEvent(ev);
+      else if (act === "edit") openModal(ev);
+      else if (act === "focus") openFocus(ev);
+      else if (act === "remove") removeEvent(ev);
+    });
   }
 
   /* =========================================================
@@ -5002,6 +6217,7 @@
     tickStats(now);
     checkReminders(now);
 
+    updateFocusStage();
     updateFocus();
     updateFavicon();
   }
@@ -5440,6 +6656,7 @@
     records.set(rec.id, rec);
     save(rec);
     showDay(rec.date);
+    selectStageEvent(ensureEvent(rec));
 
     const when = parseKey(rec.date).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) +
                  (rec.time ? " " + rec.time : "");
@@ -6078,6 +7295,9 @@
       settings.showExamStrip = settings.showExamStrip !== false;
       settings.askNotes = settings.askNotes !== false;
       settings.showQuickStart = settings.showQuickStart !== false;
+      if (typeof settings.bgPreset !== "string" || !BG_PRESETS[settings.bgPreset]) settings.bgPreset = "cafe";
+      if (typeof settings.customBg !== "string") settings.customBg = "";
+      applyBackgroundUI();
       loadInto(res[3], normalize, records);
       loadStickers(res[6]);
       backfillSessions();
@@ -6091,6 +7311,8 @@
       renderNotifUI();
       renderExamStrip();
       renderQuickBar();
+      renderMiniProgress();
+      updateFocusStage();
       lastReminderCheck = 0;          // check reminders right away
     });
   updateAmbientUI();

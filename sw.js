@@ -4,7 +4,7 @@
      the server is reachable), falling back to the saved copy.
    - Icons / manifest: saved copy first.
    Bump VERSION when the list of files changes. */
-const VERSION = "focus-events-v2";
+const VERSION = "focus-events-v3";
 const SHELL = [
   "./",
   "./index.html",
@@ -12,7 +12,11 @@ const SHELL = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon-maskable-512.png",
-  "./fonts/AnakGedong-Regular.woff2"
+  "./fonts/AnakGedong-Regular.woff2",
+  "./backgrounds/cafe.jpg",
+  "./backgrounds/library.jpg",
+  "./backgrounds/forest.jpg",
+  "./backgrounds/rainy.jpg"
 ];
 
 self.addEventListener("install", function (e) {
