@@ -1544,11 +1544,14 @@
   .focus-stage.on-break .stage-phase{color:var(--break-text)}
   .focus-stage.done .stage-phase{color:var(--done-text)}
 
-  .stage-actions{display:flex;align-items:center;gap:8px;width:100%;justify-content:center}
-  .stage-actions .btn{padding:10px 16px;border-radius:999px;font-size:.86rem}
-  .stage-actions .btn.primary{min-width:104px}
-  .stage-actions .btn.icon-pill{width:40px;height:40px;padding:0;border-radius:999px}
+  .stage-actions{display:flex;align-items:center;gap:7px;width:100%;justify-content:center}
+  .stage-actions .btn{padding:10px 14px;border-radius:999px;font-size:.85rem;white-space:nowrap}
+  .stage-actions .btn.primary{min-width:100px}
+  .stage-actions .btn.end-session-btn{min-width:0;padding:10px 12px;font-size:.82rem}
+  .focus-stage.done .btn.end-session-btn{box-shadow:0 8px 22px rgba(236,188,88,.32)}
+  .stage-actions .btn.icon-pill{width:40px;height:40px;padding:0;border-radius:999px;flex:none}
   .stage-actions .btn:disabled{opacity:.42;cursor:default;pointer-events:none}
+  .stage-actions [hidden],.focus-controls [hidden]{display:none}
 
   /* ---- Active Session Details (Right side of Focus Stage) ---- */
   .stage-details{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -1640,10 +1643,14 @@
   .mini-bar-fill{
     width:100%;border-radius:99px;min-height:0;
     background:linear-gradient(180deg,var(--accent),var(--accent-2));
-    transition:height .35s cubic-bezier(.2,.9,.3,1.15);
+    transition:height .85s cubic-bezier(.22,1,.36,1);
   }
   .mini-bar-col.today .mini-bar-fill{
     box-shadow:0 0 12px var(--ring-glow);
+  }
+  .mini-bar-col.goal-met .mini-bar-fill{
+    background:linear-gradient(180deg,#f6cf78,var(--accent));
+    box-shadow:0 0 12px rgba(240,198,116,.42);
   }
   .mini-bar-lbl{
     font-size:.66rem;font-weight:700;color:var(--muted);letter-spacing:.04em;
@@ -2001,6 +2008,7 @@
             </div>
             <div class="stage-actions">
               <button type="button" class="btn primary" id="stageToggle">Start</button>
+              <button type="button" class="btn primary end-session-btn" id="stageEnd" hidden>End Session</button>
               <button type="button" class="btn ghost" id="stageReset">Reset</button>
               <button type="button" class="btn ghost icon-pill" id="stageExpand" title="Full-screen focus mode" aria-label="Full-screen focus mode">⛶</button>
             </div>
@@ -2138,6 +2146,7 @@
     <div class="focus-bar"><div class="focus-bar-fill" id="focusBar"></div></div>
     <div class="focus-controls">
       <button class="btn primary" id="focusToggle">Pause</button>
+      <button class="btn primary end-session-btn" id="focusEnd" hidden>End Session</button>
       <button class="btn ghost" id="focusReset">Reset</button>
     </div>
   </div>
@@ -4601,35 +4610,46 @@
     const tKey = todayKey();
     const todaySec = byDay[tKey] || 0;
     const st = streaks(byDay);
+    const goalSec = settings.dailyGoalMin > 0 ? settings.dailyGoalMin * 60 : 0;
     if (miniProgressMeta) {
-      miniProgressMeta.textContent = fmtDur(todaySec) + " today" +
+      const todayLabel = goalSec
+        ? fmtDur(todaySec) + " / " + fmtMinutes(settings.dailyGoalMin) + " today"
+        : fmtDur(todaySec) + " today";
+      miniProgressMeta.textContent = todayLabel +
         (st.current ? " · 🔥 " + st.current + "d streak" : "");
     }
     const days = [];
-    let maxSec = 30 * 60; // clean baseline scale (30 min minimum)
+    let maxSec = 240 * 60; // slower 4h default ceiling when no daily goal is set
     const now = new Date();
     for (let i = 6; i >= 0; i--) {
       const d = addDays(now, -i);
       const k = dateKey(d);
       const sec = byDay[k] || 0;
-      if (sec > maxSec) maxSec = sec;
+      if (!goalSec && sec > maxSec) maxSec = sec;
       days.push({
         date: d, key: k, sec: sec,
         short: d.toLocaleDateString([], { weekday: "narrow" })
       });
     }
+    const scaleSec = goalSec || maxSec;
     miniBarsEl.textContent = "";
     days.forEach(function (item) {
-      const col = el("div", "mini-bar-col" + (item.key === tKey ? " today" : ""));
+      const rawPct = scaleSec > 0 ? (item.sec / scaleSec) * 100 : 0;
+      const pct = item.sec > 0 ? Math.min(100, Math.max(4, Math.round(rawPct))) : 0;
+      const goalMet = goalSec > 0 && item.sec >= goalSec;
+      const col = el("div", "mini-bar-col" + (item.key === tKey ? " today" : "") + (goalMet ? " goal-met" : ""));
       const track = el("div", "mini-bar-track");
       const fill = el("div", "mini-bar-fill");
-      const pct = item.sec > 0 ? Math.max(10, Math.round((item.sec / maxSec) * 100)) : 0;
       fill.style.height = pct + "%";
       track.appendChild(fill);
       col.appendChild(track);
       col.appendChild(el("span", "mini-bar-lbl", item.short));
+      const goalNote = goalSec > 0
+        ? "<br>" + Math.min(100, Math.round((item.sec / goalSec) * 100)) + "% of " +
+          fmtMinutes(settings.dailyGoalMin) + " goal" + (goalMet ? " 🎯" : "")
+        : "";
       col.dataset.tip = "<strong>" + escapeHtml(item.date.toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" })) +
-                        "</strong><br>" + (item.sec >= 60 ? fmtDur(item.sec) + " focused" : "No focus time");
+                        "</strong><br>" + (item.sec >= 60 ? fmtDur(item.sec) + " focused" : "No focus time") + goalNote;
       miniBarsEl.appendChild(col);
     });
   }
@@ -5778,7 +5798,7 @@
         }
         return;
       }
-      if (act === "toggle") { selectStageEvent(ev); toggleEvent(ev); }
+      if (act === "toggle") { selectStageEvent(ev); if (ev.state === "overtime") endSession(ev); else toggleEvent(ev); }
       else if (act === "reset") { selectStageEvent(ev); resetEvent(ev); }
       else if (act === "remove") { closeCardMenus(null); removeEvent(ev); }
       else if (act === "focus") openFocus(ev);
@@ -5831,6 +5851,27 @@
     updateCard(ev);
     updateFocusStage();
     updateFocus();
+  }
+
+  function endSession(ev) {
+    const extra = Math.round(ev.overtimeElapsed);
+    const s = ev.session;
+    const totalLogged = s ? Math.round(s.focusedSec + s.overtimeSec) : (ev.total + extra);
+    closeSession(ev);
+    ev.state = "idle";
+    ev.resumeTo = null;
+    ev.remaining = ev.total;
+    ev.untilBreak = ev.breakEvery;
+    ev.breakRemaining = 0;
+    ev.overtimeElapsed = 0;
+    persistTimer(ev);
+    updateCard(ev);
+    updateFocusStage();
+    updateFocus();
+    renderCalendar();
+    const extraLabel = extra >= 60 ? " (+" + fmtDur(extra) + " overtime)"
+                     : extra > 0 ? " (+" + extra + "s overtime)" : "";
+    toast("✅ Session ended — logged " + fmtDur(totalLogged) + extraLabel + ".", "good");
   }
 
   /* =========================================================
@@ -5955,8 +5996,9 @@
       : ev.state === "overtime" ? "Restart"
       : "Start";
     if (el.rowPlay) {
-      el.rowPlay.textContent = (ev.state === "running" || ev.state === "break") ? "⏸" : "▶";
-      el.rowPlay.title = el.toggle.textContent;
+      el.rowPlay.textContent = (ev.state === "running" || ev.state === "break") ? "⏸"
+        : ev.state === "overtime" ? "■" : "▶";
+      el.rowPlay.title = ev.state === "overtime" ? "End session" : el.toggle.textContent;
     }
   }
 
@@ -5977,6 +6019,7 @@
   const stageStatMeta  = document.getElementById("stageStatMeta");
   const stageEmptyCue  = document.getElementById("stageEmptyCue");
   const stageToggleBtn = document.getElementById("stageToggle");
+  const stageEndBtn    = document.getElementById("stageEnd");
   const stageResetBtn  = document.getElementById("stageReset");
   const stageExpandBtn = document.getElementById("stageExpand");
   const stageToolsEl   = document.getElementById("stageTools");
@@ -6036,6 +6079,8 @@
       stageStatBreak.textContent = "5m";
       stageStatMeta.textContent  = "No session";
       stageToggleBtn.textContent = "Start";
+      stageToggleBtn.hidden = false;
+      if (stageEndBtn) stageEndBtn.hidden = true;
       stageResetBtn.disabled = true;
       stageExpandBtn.disabled = true;
       if (stageToolsEl) stageToolsEl.style.visibility = "hidden";
@@ -6123,10 +6168,13 @@
     stageStatMeta.textContent = ev.state === "overtime" ? "+" + fmt(ev.overtimeElapsed) + " extra"
       : Math.floor((ev.total - ev.remaining) / 60) + "m elapsed";
 
+    const inOvertime = ev.state === "overtime";
+    stageToggleBtn.hidden = inOvertime;
+    if (stageEndBtn) stageEndBtn.hidden = !inOvertime;
     stageToggleBtn.textContent =
       (ev.state === "running" || ev.state === "break") ? "Pause"
       : ev.state === "paused" ? "Resume"
-      : ev.state === "overtime" ? "Restart"
+      : inOvertime ? "Restart"
       : "Start";
   }
 
@@ -6135,6 +6183,12 @@
       const ev = getStageEvent();
       if (!ev) { openModal(null); return; }
       toggleEvent(ev);
+    });
+  }
+  if (stageEndBtn) {
+    stageEndBtn.addEventListener("click", function () {
+      const ev = getStageEvent();
+      if (ev && ev.state === "overtime") endSession(ev);
     });
   }
   if (stageResetBtn) {
@@ -6186,6 +6240,7 @@
   const focusSub     = document.getElementById("focusSub");
   const focusBar     = document.getElementById("focusBar");
   const focusToggle  = document.getElementById("focusToggle");
+  const focusEnd     = document.getElementById("focusEnd");
   const focusReset   = document.getElementById("focusReset");
 
   let focusEvent = null;
@@ -6235,14 +6290,17 @@
     const pct = ev.total > 0 ? ((ev.total - ev.remaining) / ev.total) * 100 : 0;
     focusBar.style.width = Math.min(100, Math.max(0, pct)).toFixed(2) + "%";
 
+    const inOvertime = ev.state === "overtime";
+    focusToggle.hidden = inOvertime;
+    if (focusEnd) focusEnd.hidden = !inOvertime;
     focusToggle.textContent =
       (ev.state === "running" || ev.state === "break") ? "Pause"
       : ev.state === "paused" ? "Resume"
-      : ev.state === "overtime" ? "Restart"
+      : inOvertime ? "Restart"
       : "Start";
 
     focusOverlay.classList.toggle("on-break", onBreak);
-    focusOverlay.classList.toggle("done", ev.state === "overtime");
+    focusOverlay.classList.toggle("done", inOvertime);
   }
 
   focusExit.addEventListener("click", closeFocus);
@@ -6252,6 +6310,11 @@
   focusToggle.addEventListener("click", function () {
     if (focusEvent) toggleEvent(focusEvent);
   });
+  if (focusEnd) {
+    focusEnd.addEventListener("click", function () {
+      if (focusEvent && focusEvent.state === "overtime") endSession(focusEvent);
+    });
+  }
   focusReset.addEventListener("click", function () {
     if (focusEvent) resetEvent(focusEvent);
   });
