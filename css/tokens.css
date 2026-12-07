@@ -1,0 +1,294 @@
+/* ============================================================
+   TYPEFACES
+   Display: "Anak Gedong" by Khurasan (free for personal &
+   commercial use) — self-hosted, see fonts/README.md
+   Body:    system UI sans (var(--font-body)) — also used for
+            every clock and timer, with tabular numerals.
+   ============================================================ */
+@font-face{
+  font-family:"Anak Gedong";
+  src:url("../fonts/AnakGedong-Regular.woff2") format("woff2"),
+      url("../fonts/AnakGedong-Regular.ttf") format("truetype");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+:root{
+  --font-display:"Anak Gedong",Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;
+  --font-body:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+
+/* ============================================================
+   PALETTES
+   ============================================================ */
+
+/* ---- Café (default) — LIGHT ---- */
+:root{
+  color-scheme:light;
+  --bg:#f7f0e4; --panel:#fffdf8; --panel-2:#f2e9db; --card:#fffdf8;
+  --card-sheen:rgba(255,255,255,.55);
+  --line:#e3d6c3; --line-soft:#ecdfcd; --line-hover:#d8c7b1;
+  --text:#3b2d20; --text-soft:#4d3d2c; --muted:#94816b; --heading:#43301f;
+  --label:#7a6650; --placeholder:#b6a48d;
+  --accent:#c47a3a; --accent-2:#a8543a; --green:#7a9666; --amber:#c9963c;
+  --danger:#b8564a; --break-text:#5f7a4c; --done-text:#a97a2a;
+  --bar-bg:#efe4d3; --input-bg:#fffdf8;
+  --input-shadow:inset 0 1px 2px rgba(120,95,70,.05);
+  --focus-ring:rgba(207,133,71,.18);
+  --overlay:rgba(70,52,35,.32); --empty-bg:rgba(255,253,248,.55); --empty-border:#dccbb4;
+  --logo-from:#dd9a5c; --logo-to:#b56f48;
+  --logo-shadow:0 8px 20px rgba(181,111,72,.28);
+  --btn-from:#cf8547; --btn-to:#a8543a; --btn-text:#fdf6ec;
+  --btn-shadow:0 8px 20px rgba(168,84,58,.28);
+  --btn-shadow-hover:0 12px 26px rgba(168,84,58,.38);
+  --ghost-hover-bg:#ece1d0; --icon-hover-bg:rgba(184,86,74,.10);
+  --card-shadow:0 2px 4px rgba(120,95,70,.06), 0 12px 26px rgba(120,95,70,.10);
+  --modal-shadow:0 24px 60px rgba(90,65,40,.28);
+  --toast-shadow:0 14px 34px rgba(90,65,40,.18);
+  --radius:18px;
+}
+/* ---- Café — DARK ---- */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#161210; --panel:#211b16; --panel-2:#2b231c; --card:#231c16;
+  --card-sheen:rgba(255,225,190,.045);
+  --line:#3a2f25; --line-soft:#31281f; --line-hover:#4b3a2b;
+  --text:#f0e6d8; --text-soft:#e0d3c0; --muted:#a08e78; --heading:#f5ebdc;
+  --label:#b3a18a; --placeholder:#6f5d4b;
+  --accent:#e0a458; --accent-2:#c9704a; --green:#a8b98a; --amber:#f0c674;
+  --danger:#d97b6c; --break-text:#c6d6a8; --done-text:#f0c674;
+  --bar-bg:#17120e; --input-bg:#1a1410;
+  --input-shadow:inset 0 1px 3px rgba(0,0,0,.35);
+  --focus-ring:rgba(224,164,88,.22);
+  --overlay:rgba(8,5,3,.62); --empty-bg:rgba(36,29,23,.45); --empty-border:#3f3328;
+  --logo-from:#e6ab5f; --logo-to:#c06a45;
+  --logo-shadow:0 8px 22px rgba(192,106,69,.35);
+  --btn-from:#d98e42; --btn-to:#b95f3c; --btn-text:#fdf3e6;
+  --btn-shadow:0 8px 20px rgba(185,95,60,.32);
+  --btn-shadow-hover:0 12px 28px rgba(185,95,60,.45);
+  --ghost-hover-bg:#352a20; --icon-hover-bg:rgba(217,123,108,.14);
+  --card-shadow:0 2px 4px rgba(0,0,0,.30), 0 12px 28px rgba(0,0,0,.35);
+  --modal-shadow:0 28px 70px rgba(0,0,0,.60);
+  --toast-shadow:0 16px 40px rgba(0,0,0,.50);
+}
+
+/* ---- Midnight Library — LIGHT ---- */
+html[data-preset="midnight"]{
+  color-scheme:light;
+  --bg:#eef0f7; --panel:#fbfcff; --panel-2:#e7eaf4; --card:#fbfcff;
+  --card-sheen:rgba(255,255,255,.6);
+  --line:#d8ddee; --line-soft:#e2e6f2; --line-hover:#c6cde3;
+  --text:#2b3044; --text-soft:#3a405a; --muted:#7d879c; --heading:#232838;
+  --label:#5d657f; --placeholder:#a3abc2;
+  --accent:#b08a3e; --accent-2:#4a5788; --green:#6f8f5a; --amber:#c9963c;
+  --danger:#b8564a; --break-text:#5f7a4c; --done-text:#a97a2a;
+  --bar-bg:#e2e6f2; --input-bg:#fbfcff;
+  --input-shadow:inset 0 1px 2px rgba(60,70,110,.06);
+  --focus-ring:rgba(176,138,62,.2);
+  --overlay:rgba(30,36,60,.34); --empty-bg:rgba(251,252,255,.55); --empty-border:#c9d0e3;
+  --logo-from:#c9a55f; --logo-to:#4a5788;
+  --logo-shadow:0 8px 20px rgba(74,87,136,.28);
+  --btn-from:#c9a55f; --btn-to:#8f6f2c; --btn-text:#fbf8ef;
+  --btn-shadow:0 8px 20px rgba(143,111,44,.28);
+  --btn-shadow-hover:0 12px 26px rgba(143,111,44,.38);
+  --ghost-hover-bg:#e0e4f0; --icon-hover-bg:rgba(184,86,74,.10);
+  --card-shadow:0 2px 4px rgba(50,60,100,.06), 0 12px 26px rgba(50,60,100,.10);
+  --modal-shadow:0 24px 60px rgba(30,40,80,.28);
+  --toast-shadow:0 14px 34px rgba(30,40,80,.18);
+}
+/* ---- Midnight Library — DARK ---- */
+html[data-preset="midnight"][data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1220; --panel:#171b2e; --panel-2:#1e2338; --card:#1a1f34;
+  --card-sheen:rgba(200,210,255,.05);
+  --line:#2a3150; --line-soft:#232946; --line-hover:#39426a;
+  --text:#e6e8f5; --text-soft:#cfd4ea; --muted:#8b93b3; --heading:#f2f3fb;
+  --label:#a3abc9; --placeholder:#5f6889;
+  --accent:#d4af6a; --accent-2:#8b7cc4; --green:#a8b98a; --amber:#e8c47a;
+  --danger:#d97b6c; --break-text:#b8cba0; --done-text:#e8c47a;
+  --bar-bg:#12162a; --input-bg:#141830;
+  --input-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+  --focus-ring:rgba(212,175,106,.22);
+  --overlay:rgba(5,7,15,.66); --empty-bg:rgba(26,31,52,.5); --empty-border:#2f3758;
+  --logo-from:#d4af6a; --logo-to:#6b5b95;
+  --logo-shadow:0 8px 22px rgba(107,91,149,.4);
+  --btn-from:#d4af6a; --btn-to:#a07c2e; --btn-text:#1a1408;
+  --btn-shadow:0 8px 20px rgba(160,124,46,.32);
+  --btn-shadow-hover:0 12px 28px rgba(160,124,46,.45);
+  --ghost-hover-bg:#232946; --icon-hover-bg:rgba(217,123,108,.14);
+  --card-shadow:0 2px 4px rgba(0,0,0,.35), 0 12px 28px rgba(0,0,0,.4);
+  --modal-shadow:0 28px 70px rgba(0,0,0,.65);
+  --toast-shadow:0 16px 40px rgba(0,0,0,.55);
+}
+
+/* ---- Forest Cabin — LIGHT ---- */
+html[data-preset="forest"]{
+  color-scheme:light;
+  --bg:#eef1e6; --panel:#fafbf5; --panel-2:#e6ecd9; --card:#fafbf5;
+  --card-sheen:rgba(255,255,255,.55);
+  --line:#d6dfc6; --line-soft:#e0e8d2; --line-hover:#c2cfae;
+  --text:#2e3328; --text-soft:#3d4435; --muted:#7f8a6f; --heading:#28301f;
+  --label:#5f6b4f; --placeholder:#a5b093;
+  --accent:#6f8f5a; --accent-2:#a0632f; --green:#6f8f5a; --amber:#c9963c;
+  --danger:#b8564a; --break-text:#5f7a4c; --done-text:#a97a2a;
+  --bar-bg:#e2e8d4; --input-bg:#fafbf5;
+  --input-shadow:inset 0 1px 2px rgba(80,95,60,.06);
+  --focus-ring:rgba(111,143,90,.2);
+  --overlay:rgba(40,50,30,.32); --empty-bg:rgba(250,251,245,.55); --empty-border:#c8d3b4;
+  --logo-from:#8fae78; --logo-to:#a0632f;
+  --logo-shadow:0 8px 20px rgba(160,99,47,.28);
+  --btn-from:#7fa066; --btn-to:#5c7a48; --btn-text:#f6faf0;
+  --btn-shadow:0 8px 20px rgba(92,122,72,.28);
+  --btn-shadow-hover:0 12px 26px rgba(92,122,72,.38);
+  --ghost-hover-bg:#e0e6d2; --icon-hover-bg:rgba(184,86,74,.10);
+  --card-shadow:0 2px 4px rgba(60,80,45,.06), 0 12px 26px rgba(60,80,45,.10);
+  --modal-shadow:0 24px 60px rgba(40,60,30,.26);
+  --toast-shadow:0 14px 34px rgba(40,60,30,.18);
+}
+/* ---- Forest Cabin — DARK ---- */
+html[data-preset="forest"][data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#12160f; --panel:#1b2117; --panel-2:#232b1c; --card:#1e2519;
+  --card-sheen:rgba(200,225,175,.05);
+  --line:#2e3826; --line-soft:#28321f; --line-hover:#3f4c34;
+  --text:#e7ecdf; --text-soft:#d2dac7; --muted:#8fa07e; --heading:#f0f4e8;
+  --label:#a8b598; --placeholder:#5f6b50;
+  --accent:#a3c187; --accent-2:#c98f52; --green:#a3c187; --amber:#e0b968;
+  --danger:#d97b6c; --break-text:#b8cba0; --done-text:#e0b968;
+  --bar-bg:#141a10; --input-bg:#161c12;
+  --input-shadow:inset 0 1px 3px rgba(0,0,0,.35);
+  --focus-ring:rgba(163,193,135,.22);
+  --overlay:rgba(6,9,5,.62); --empty-bg:rgba(30,37,25,.5); --empty-border:#37422c;
+  --logo-from:#a3c187; --logo-to:#c98f52;
+  --logo-shadow:0 8px 22px rgba(201,143,82,.35);
+  --btn-from:#a3c187; --btn-to:#6f8f5a; --btn-text:#12180d;
+  --btn-shadow:0 8px 20px rgba(111,143,90,.32);
+  --btn-shadow-hover:0 12px 28px rgba(111,143,90,.45);
+  --ghost-hover-bg:#28321f; --icon-hover-bg:rgba(217,123,108,.14);
+  --card-shadow:0 2px 4px rgba(0,0,0,.32), 0 12px 28px rgba(0,0,0,.38);
+  --modal-shadow:0 28px 70px rgba(0,0,0,.62);
+  --toast-shadow:0 16px 40px rgba(0,0,0,.52);
+}
+
+/* ---- Rainy Window — LIGHT ---- */
+html[data-preset="rainy"]{
+  color-scheme:light;
+  --bg:#e9eff3; --panel:#f8fbfd; --panel-2:#dfe8ee; --card:#f8fbfd;
+  --card-sheen:rgba(255,255,255,.6);
+  --line:#cfdbe4; --line-soft:#dae3ea; --line-hover:#b9cad6;
+  --text:#2b3540; --text-soft:#3a4653; --muted:#7a8a97; --heading:#222c36;
+  --label:#5c6b78; --placeholder:#9faeb9;
+  --accent:#5b7f96; --accent-2:#8a6f8f; --green:#6f8f5a; --amber:#c9963c;
+  --danger:#b8564a; --break-text:#5f7a4c; --done-text:#a97a2a;
+  --bar-bg:#dde6ec; --input-bg:#f8fbfd;
+  --input-shadow:inset 0 1px 2px rgba(60,80,100,.06);
+  --focus-ring:rgba(91,127,150,.2);
+  --overlay:rgba(30,45,60,.32); --empty-bg:rgba(248,251,253,.55); --empty-border:#c4d1db;
+  --logo-from:#7fa3b8; --logo-to:#6a5570;
+  --logo-shadow:0 8px 20px rgba(106,85,112,.28);
+  --btn-from:#6a90a8; --btn-to:#4d6d82; --btn-text:#f5fafc;
+  --btn-shadow:0 8px 20px rgba(77,109,130,.28);
+  --btn-shadow-hover:0 12px 26px rgba(77,109,130,.38);
+  --ghost-hover-bg:#d6e0e7; --icon-hover-bg:rgba(184,86,74,.10);
+  --card-shadow:0 2px 4px rgba(50,70,90,.06), 0 12px 26px rgba(50,70,90,.10);
+  --modal-shadow:0 24px 60px rgba(30,50,70,.28);
+  --toast-shadow:0 14px 34px rgba(30,50,70,.18);
+}
+/* ---- Rainy Window — DARK ---- */
+html[data-preset="rainy"][data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e1418; --panel:#172026; --panel-2:#1e2a31; --card:#1a242b;
+  --card-sheen:rgba(190,220,240,.05);
+  --line:#29373f; --line-soft:#222e35; --line-hover:#394b55;
+  --text:#e2eaef; --text-soft:#cbd6dd; --muted:#7f95a2; --heading:#eef4f8;
+  --label:#9aacb8; --placeholder:#5b6d78;
+  --accent:#7fa8c2; --accent-2:#a98bb0; --green:#a8b98a; --amber:#e0c07a;
+  --danger:#d97b6c; --break-text:#b8cba0; --done-text:#e0c07a;
+  --bar-bg:#101a20; --input-bg:#131d23;
+  --input-shadow:inset 0 1px 3px rgba(0,0,0,.4);
+  --focus-ring:rgba(127,168,194,.22);
+  --overlay:rgba(5,9,12,.64); --empty-bg:rgba(26,36,43,.5); --empty-border:#2f3f48;
+  --logo-from:#7fa8c2; --logo-to:#a98bb0;
+  --logo-shadow:0 8px 22px rgba(169,139,176,.35);
+  --btn-from:#7fa8c2; --btn-to:#4d7488; --btn-text:#0d1418;
+  --btn-shadow:0 8px 20px rgba(77,116,136,.32);
+  --btn-shadow-hover:0 12px 28px rgba(77,116,136,.45);
+  --ghost-hover-bg:#222e35; --icon-hover-bg:rgba(217,123,108,.14);
+  --card-shadow:0 2px 4px rgba(0,0,0,.34), 0 12px 28px rgba(0,0,0,.4);
+  --modal-shadow:0 28px 70px rgba(0,0,0,.64);
+  --toast-shadow:0 16px 40px rgba(0,0,0,.54);
+}
+
+/* ---- Subject colors: 8 fixed slots (colorblind-validated order),
+        each stepped separately for light and dark ---- */
+:root{
+  --s0:#2a78d6; --s1:#eb6834; --s2:#1baf7a; --s3:#eda100;
+  --s4:#e87ba4; --s5:#008300; --s6:#6250d6; --s7:#e34948;
+  --s-none:#a69d90;
+}
+html[data-theme="dark"]{
+  --s0:#3987e5; --s1:#d95926; --s2:#199e70; --s3:#c98500;
+  --s4:#d55181; --s5:#0ca30c; --s6:#9085e9; --s7:#e66767;
+  --s-none:#6f675d;
+}
+
+/* ============================================================
+   EDITORIAL BENTO GLASS TOKENS
+   ============================================================ */
+:root{
+  --glass-bg:rgba(255,252,247,.72);
+  --glass-bg-2:rgba(246,238,226,.64);
+  --glass-bg-solid:rgba(255,252,247,.97);
+  --glass-border:rgba(120,90,60,.14);
+  --glass-border-strong:rgba(120,90,60,.24);
+  --glass-highlight:rgba(255,255,255,.72);
+  --glass-shadow:0 12px 34px rgba(50,35,20,.14);
+  --bg-tint:linear-gradient(155deg,rgba(247,240,228,.30),rgba(244,234,218,.38) 56%,rgba(238,225,206,.46));
+  --ring-track:rgba(90,68,46,.14);
+  --ring-glow:rgba(206,126,52,.28);
+  --steam-rgb:178,136,96;
+  --steam-hi:220,180,138;
+  --steam-alpha:.12;
+}
+html[data-theme="dark"]{
+  --glass-bg:rgba(22,17,14,.62);
+  --glass-bg-2:rgba(32,25,20,.60);
+  --glass-bg-solid:rgba(24,19,16,.90);
+  --glass-border:rgba(255,255,255,.09);
+  --glass-border-strong:rgba(255,255,255,.17);
+  --glass-highlight:rgba(255,244,230,.08);
+  --glass-shadow:0 16px 42px rgba(0,0,0,.46);
+  --bg-tint:linear-gradient(155deg,rgba(16,12,10,.16) 0%,rgba(12,9,7,.24) 52%,rgba(9,7,6,.34) 100%);
+  --ring-track:rgba(255,245,232,.09);
+  --ring-glow:rgba(232,148,62,.34);
+  --steam-rgb:248,232,210;
+  --steam-hi:255,246,232;
+  --steam-alpha:.11;
+}
+html[data-preset="midnight"][data-theme="dark"]{
+  --glass-bg:rgba(17,21,36,.64); --glass-bg-2:rgba(25,30,52,.60); --glass-bg-solid:rgba(20,24,42,.92);
+  --bg-tint:linear-gradient(155deg,rgba(11,14,26,.18),rgba(9,11,22,.26) 55%,rgba(6,8,16,.38));
+  --ring-glow:rgba(212,175,106,.30);
+  --steam-rgb:232,226,244; --steam-hi:246,242,255;
+}
+html[data-preset="forest"][data-theme="dark"]{
+  --glass-bg:rgba(18,24,16,.64); --glass-bg-2:rgba(26,34,22,.60); --glass-bg-solid:rgba(20,26,18,.92);
+  --bg-tint:linear-gradient(155deg,rgba(12,16,10,.16),rgba(9,13,8,.25) 55%,rgba(7,10,6,.36));
+  --ring-glow:rgba(163,193,135,.30);
+  --steam-rgb:230,238,218; --steam-hi:244,248,234;
+}
+html[data-preset="rainy"][data-theme="dark"]{
+  --glass-bg:rgba(15,22,28,.64); --glass-bg-2:rgba(22,32,40,.60); --glass-bg-solid:rgba(18,26,32,.92);
+  --bg-tint:linear-gradient(155deg,rgba(10,16,21,.16),rgba(8,13,18,.25) 55%,rgba(6,10,14,.36));
+  --ring-glow:rgba(127,168,194,.30);
+  --steam-rgb:226,236,244; --steam-hi:242,248,254;
+}
+html[data-dim="on"]{
+  --bg-tint:linear-gradient(155deg,rgba(8,6,5,.78),rgba(6,5,4,.86) 55%,rgba(4,3,3,.92));
+}
+html[data-dim="on"][data-theme="light"]{
+  --bg-tint:linear-gradient(155deg,rgba(225,214,198,.84),rgba(216,204,186,.88));
+}
+html[data-glow="off"]{--ring-glow:transparent}

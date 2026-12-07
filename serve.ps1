@@ -45,7 +45,7 @@ while ($listener.IsListening) {
       $ext = [IO.Path]::GetExtension($full).ToLower()
       $res.ContentType = if ($types.ContainsKey($ext)) { $types[$ext] } else { 'application/octet-stream' }
       # the service worker must always be re-checked for updates
-      if ($ext -eq '.js' -or $ext -eq '.html' -or $ext -eq '.webmanifest') { $res.Headers.Add('Cache-Control', 'no-cache') }
+      if ($ext -eq '.js' -or $ext -eq '.css' -or $ext -eq '.html' -or $ext -eq '.webmanifest') { $res.Headers.Add('Cache-Control', 'no-cache') }
       $bytes = [IO.File]::ReadAllBytes($full)
       $res.ContentLength64 = $bytes.Length
       $res.OutputStream.Write($bytes, 0, $bytes.Length)
