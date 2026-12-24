@@ -64,6 +64,7 @@ export function updateFocusStage() {
   if (!ev) {
     focusStageEl.classList.remove("running", "on-break", "done");
     stageTimeEl.textContent = "45:00";
+    stageTimeEl.classList.remove("has-hours");
     stagePhaseEl.textContent = "Ready";
     stageLiveText.textContent = "Ready when you are";
     stageTitleEl.textContent = "The café is quiet";
@@ -99,25 +100,28 @@ export function updateFocusStage() {
   focusStageEl.classList.toggle("on-break", onBreak);
   focusStageEl.classList.toggle("done", ev.state === "overtime");
 
+  let stageTimeText;
   if (onBreak) {
-    stageTimeEl.textContent = fmt(ev.breakRemaining);
+    stageTimeText = fmt(ev.breakRemaining);
     stagePhaseEl.textContent = ev.state === "paused" ? "Break · Paused" : "Break";
     stageLiveText.textContent = "Break — stretch & breathe";
     stageMainRing.style.strokeDashoffset = String(MAIN_CIRC * (1 - breakPct));
     stageMainRing.style.opacity = breakPct > 0.001 ? "1" : "0";
   } else if (ev.state === "overtime") {
-    stageTimeEl.textContent = "+" + fmt(ev.overtimeElapsed);
+    stageTimeText = "+" + fmt(ev.overtimeElapsed);
     stagePhaseEl.textContent = "Overtime";
     stageLiveText.textContent = "Session complete · wrap up gently";
     stageMainRing.style.strokeDashoffset = "0";
     stageMainRing.style.opacity = "1";
   } else {
-    stageTimeEl.textContent = fmt(ev.remaining);
+    stageTimeText = fmt(ev.remaining);
     stagePhaseEl.textContent = ev.state === "paused" ? "Paused" : ev.state === "running" ? "Focus" : "Ready";
     stageLiveText.textContent = ev.state === "running" ? "Studying…" : ev.state === "paused" ? "Paused" : "Ready when you are";
     stageMainRing.style.strokeDashoffset = String(MAIN_CIRC * (1 - pct));
     stageMainRing.style.opacity = pct > 0.001 ? "1" : "0";
   }
+  stageTimeEl.textContent = stageTimeText;
+  stageTimeEl.classList.toggle("has-hours", stageTimeText.split(":").length > 2);
 
   stageSecRing.style.strokeDashoffset = String(SEC_CIRC * (1 - pct));
   stageSecRing.style.opacity = pct > 0.001 ? "1" : "0";
@@ -154,16 +158,16 @@ export function updateFocusStage() {
   }
 
   const remMin = Math.ceil(ev.remaining / 60);
-  stageStatFocus.textContent = ev.state === "overtime" ? fmtMinutes(r.durationMin) : remMin + "m / " + fmtMinutes(r.durationMin);
+  stageStatFocus.textContent = ev.state === "overtime" ? fmtMinutes(r.durationMin) : fmtMinutes(remMin) + " / " + fmtMinutes(r.durationMin);
   if (ev.breakEnabled) {
     stageStatBreak.textContent = onBreak ? fmt(ev.breakRemaining) + " left"
-      : ev.state === "idle" ? r.lenMin + "m every " + r.everyMin + "m"
-      : "in " + Math.ceil(Math.max(0, ev.untilBreak) / 60) + "m (" + r.lenMin + "m)";
+      : ev.state === "idle" ? fmtMinutes(r.lenMin) + " every " + fmtMinutes(r.everyMin)
+      : "in " + fmtMinutes(Math.ceil(Math.max(0, ev.untilBreak) / 60)) + " (" + fmtMinutes(r.lenMin) + ")";
   } else {
     stageStatBreak.textContent = "No breaks";
   }
   stageStatMeta.textContent = ev.state === "overtime" ? "+" + fmt(ev.overtimeElapsed) + " extra"
-    : Math.floor((ev.total - ev.remaining) / 60) + "m elapsed";
+    : fmtMinutes(Math.floor((ev.total - ev.remaining) / 60)) + " elapsed";
 
   const inOvertime = ev.state === "overtime";
   stageToggleBtn.hidden = inOvertime;
@@ -214,6 +218,7 @@ export function updateFocus() {
 
   focusName.textContent = ev.name;
   focusTime.textContent = big;
+  focusTime.classList.toggle("has-hours", big.split(":").length > 2);
   focusSub.textContent  = sub;
 
   const pct = ev.total > 0 ? ((ev.total - ev.remaining) / ev.total) * 100 : 0;

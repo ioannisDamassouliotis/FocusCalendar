@@ -325,6 +325,7 @@ form.inline-form{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
   color:var(--heading);margin:6px 0 4px;
   text-shadow:0 4px 40px var(--focus-ring);transition:color .3s ease;
 }
+.focus-time.has-hours{font-size:clamp(3.4rem,13vw,7.2rem)}
 .focus-overlay.on-break .focus-time{color:var(--green)}
 .focus-overlay.done .focus-time{color:var(--amber)}
 .focus-sub{font-size:.95rem;color:var(--muted);letter-spacing:.02em;min-height:1.3em}

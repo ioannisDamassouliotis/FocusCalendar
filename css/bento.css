@@ -101,6 +101,7 @@ main.bento-main{
   color:var(--heading);
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum";
 }
+.stage-time.has-hours{font-size:2.15rem;letter-spacing:-.035em}
 .focus-stage.on-break .stage-time{color:var(--break-text)}
 .focus-stage.done .stage-time{color:var(--done-text)}
 .stage-phase{
@@ -505,7 +506,7 @@ main.bento-main{
 .schedule-list .time{
   font-size:.8rem;font-weight:700;letter-spacing:-.01em;
   padding:3px 8px;border-radius:99px;background:var(--ring-track);
-  color:var(--text-soft);flex:none;
+  color:var(--text-soft);flex:none;white-space:nowrap;
 }
 .schedule-list .card.running .time{color:var(--accent);background:color-mix(in srgb, var(--accent) 16%, transparent)}
 .schedule-list .card.on-break .time{color:var(--break-text);background:rgba(138,180,118,.18)}
